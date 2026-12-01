@@ -1,0 +1,11 @@
+# Only the site is deployed: no notes, docs, tests or tooling
+CLAUDE.md
+README.md
+tests
+test-results
+playwright.config.js
+package.json
+package-lock.json
+node_modules
+.github
+.claude
