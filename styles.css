@@ -271,7 +271,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* Desktop (1100px+): image panel takes 40% (50% from 1600px) of the viewport width.
    The project list sits above the intro, full width with 40px margins. */
-@media (min-width: 1441px) {
+@media (min-width: 1681px) {
   .view--work {
     grid-template-columns: minmax(0, 1fr) 50vw;
     grid-template-rows: auto 1fr;
@@ -287,14 +287,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .project-copy .display { font-size: clamp(40px, 3.75vw, 60px); line-height: 1.04; text-wrap: balance; }
   .project-copy .lede { max-width: 580px; }
 }
-@media (min-width: 1441px) and (max-width: 1599px) {
-  .view--work { grid-template-columns: minmax(0, 1fr) 40vw; }
-  .view--work .col--text { padding-top: 32px; }
-}
 /* Desktop (1100px and up): one fluid scale instead of a jump at 1600px. The title grows with the
    window's width and is held back by its height, so it reaches the design's 96px only on large
    screens and stays within the window on shorter laptops. */
-@media (min-width: 1441px) {
+@media (min-width: 1681px) {
   .project-copy .display { font-size: clamp(40px, min(4vw, 6.8vh), 96px); line-height: 1.02; }
 }
 
@@ -552,7 +548,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
    Tablet & phone
    ========================================================== */
 
-@media (max-width: 1440px) {
+@media (max-width: 1680px) {
   :root { --gutter: 20px; }
 
   body.menu-open { overflow: hidden; }
@@ -729,7 +725,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 /* Stacked use cases: only on tablet/phone */
 .work-stack { display: none; }
 
-@media (max-width: 1440px) {
+@media (max-width: 1680px) {
   .view--work > .col--projects,
   .view--work > .col--text,
   .view--work > .col--visual { display: none; }
@@ -807,13 +803,13 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 }
 
 /* Tablet: project heading uses the case study title style (.cs-title below 1100px) */
-@media (min-width: 700px) and (max-width: 1440px) {
+@media (min-width: 700px) and (max-width: 1680px) {
   .project-copy .display { font-size: 40px; line-height: 44px; letter-spacing: -0.01em; }
 }
 
-/* Small desktop (1025–1440px): same Work layout as desktop L,
+/* Small desktop (1025–1680px): same Work layout as desktop L,
    with the sidebar replaced by the top bar + hamburger menu. */
-@media (min-width: 1025px) and (max-width: 1440px) {
+@media (min-width: 1025px) and (max-width: 1680px) {
   /* Top bar and open menu with 40px side margins, lined up with the Work columns */
   .topbar { padding-left: 40px; padding-right: 40px; }
   .sidebar { padding-left: 40px; padding-right: 40px; }
@@ -822,18 +818,19 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .view--work {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 40vw;
-    grid-template-rows: auto 1fr;
+    /* Tabs and project copy sit together, centered in the height left under the top bar */
+    grid-template-rows: 1fr auto auto 1fr;
     min-height: calc(100dvh - 84px);
   }
   .view--work > .col--projects {
     display: block;
-    grid-column: 1; grid-row: 1;
+    grid-column: 1; grid-row: 2;
     padding: 40px 40px 0;
     overflow: visible;
   }
   .view--work > .col--text {
     display: block;
-    grid-column: 1; grid-row: 2;
+    grid-column: 1; grid-row: 3;
     padding: 32px 40px 40px;
     max-width: none;
   }
@@ -865,7 +862,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 
 /* Tablet to small desktop (700–1099px): About keeps the desktop
    column layout with dotted dividers; the menu stays in the hamburger. */
-@media (min-width: 700px) and (max-width: 1440px) {
+@media (min-width: 700px) and (max-width: 1680px) {
   .view--about {
     display: grid;
     grid-template-columns: 18% minmax(0, 46%) 1fr;

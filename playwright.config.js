@@ -17,8 +17,8 @@ module.exports = defineConfig({
     launchOptions: { executablePath },
   },
   projects: [
-    // Desktop with the sidebar (from 1441px), and a 1440px laptop with the top bar and menu
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 900 } } },
+    // Desktop with the sidebar (from 1681px), and a 1440px laptop with the top bar and menu
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } } },
     { name: 'laptop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'tablet', use: { ...devices['Desktop Chrome'], viewport: { width: 834, height: 1194 } } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
