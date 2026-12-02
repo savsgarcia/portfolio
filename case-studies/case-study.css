@@ -608,9 +608,10 @@
 .cs-next { margin-top: 32px; display: flex; flex-direction: column; align-items: flex-start; gap: 32px; }
 .cs-next a { font-size: 16px; font-weight: 500; color: var(--ink); text-underline-offset: 4px; }
 /* Next case study: a label and the next title, linking to it */
-.cs-next a.cs-next__case { display: block; text-decoration: none; }
+.cs-next a.cs-next__case { display: block; padding: 16px; border-radius: 12px; background: #FFFFFF; box-shadow: var(--cs-shadow), 0 0 0 1px rgba(30, 41, 59, .06); text-decoration: none; }
+.cs-next__meta { display: block; margin-top: 4px; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--ink-soft); }
 .cs-next__case .cs-label { display: block; color: var(--ink-soft); }
-.cs-next__title { display: block; margin-top: 4px; max-width: 18em; font-family: var(--font-display); font-weight: 300; font-size: 32px; line-height: 38px; color: var(--ink-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: transparent; transition: text-decoration-color var(--dur-short) var(--ease); }
+.cs-next__title { display: block; margin-top: 4px; max-width: 18em; font-family: var(--font-display); font-weight: 300; font-size: 24px; line-height: 32px; color: var(--ink-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: transparent; transition: text-decoration-color var(--dur-short) var(--ease); }
 .cs-next__case:hover .cs-next__title { text-decoration-color: currentColor; }
 
 /* ---------- Raw data dialog ---------- */
@@ -797,16 +798,17 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
-.cs-next__arrow { display: inline-block; vertical-align: -3px; transition: transform var(--dur-short) var(--ease); }
+.cs-next__arrow { display: inline-block; width: 20px; height: 20px; vertical-align: -3px; transition: transform var(--dur-short) var(--ease); }
 .cs-next__case:hover .cs-next__arrow,
 .cs-next__case:focus-visible .cs-next__arrow { transform: translateX(4px); }
 /* Previous and next case studies: stacked on phones, side by side from 700px (next on the right) */
-.cs-next__cases { display: grid; gap: 32px; width: 100%; }
+.cs-next__cases { display: grid; gap: 16px; width: 100%; }
 .cs-next__arrow--back { margin-right: 2px; }
 .cs-next__case--prev:hover .cs-next__arrow--back,
 .cs-next__case--prev:focus-visible .cs-next__arrow--back { transform: translateX(-4px); }
 @media (min-width: 700px) {
-  .cs-next__cases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
-  .cs-next__cases .cs-next__case:not(.cs-next__case--prev) { text-align: right; justify-self: end; }
+  .cs-next__cases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .cs-next__cases .cs-next__case:not(.cs-next__case--prev) { text-align: right; }
   .cs-next__cases .cs-next__case:not(.cs-next__case--prev) .cs-next__title { margin-left: auto; }
 }
+.cs-next__nowrap { white-space: nowrap; }
