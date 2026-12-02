@@ -850,7 +850,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   }
   .view--work .project-tab { padding-top: 0; }
   .view--work .project-tab-title { white-space: normal; }
-  .view--work .project-copy .display { font-size: 48px; line-height: 1.04; text-wrap: balance; }
+  .view--work .project-copy .display { font-size: 64px; line-height: 1.04; text-wrap: balance; }
   .view--work .project-copy .lede { max-width: 580px; }
 
   .view--work > .col--visual .project-image { position: absolute; top: 48px; height: auto; max-width: none; }
