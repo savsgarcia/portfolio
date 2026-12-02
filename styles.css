@@ -393,6 +393,17 @@ a.cta svg { transition: transform var(--dur-short) var(--ease); }
   inset: 0;
   z-index: 1;
 }
+/* The title is part of the stretched link: underline it on hover and when the link has focus.
+   Only projects with a case study (the NDA project has no link). */
+.project-copy .display {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--dur-short) var(--ease);
+}
+.project-copy:has(.cta--stretched):hover .display,
+.project-copy:has(.cta--stretched:focus-visible) .display { text-decoration-color: currentColor; }
 .project-copy:hover a.cta svg,
 a.cta:focus-visible svg { transform: translateX(4px); }
 
