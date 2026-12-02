@@ -268,3 +268,54 @@
     });
   }
 })();
+
+// Reading analytics (Umami custom events, no personal data). Umami counts a visit's time only
+// between page views, so a case study read and then closed shows 0 seconds. These events add:
+// how far people scroll (25/50/75/100%), which sections reach the screen, and time spent with
+// the tab visible (30 s, 1 min, 3 min). Each fires once per page view. Nothing runs if Umami is
+// blocked or not loaded (local runs, tests, previews).
+(function () {
+  'use strict';
+  const match = location.pathname.match(/case-studies\/([^/]+)/);
+  if (!match) return;
+  const caseName = match[1];
+  const track = (name, data) => {
+    if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, Object.assign({ case: caseName }, data));
+  };
+
+  // Scroll depth
+  const depths = [25, 50, 75, 100];
+  const sentDepth = new Set();
+  function onDepth() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = max <= 0 ? 100 : Math.round((window.scrollY / max) * 100);
+    depths.forEach((d) => {
+      if (pct >= d && !sentDepth.has(d)) { sentDepth.add(d); track('Read depth', { depth: String(d) }); }
+    });
+    if (sentDepth.size === depths.length) window.removeEventListener('scroll', onDepth);
+  }
+  window.addEventListener('scroll', onDepth, { passive: true });
+
+  // Sections that reach the screen
+  const sections = Array.from(document.querySelectorAll('.cs-section[aria-labelledby]'));
+  if ('IntersectionObserver' in window && sections.length) {
+    const seen = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        track('Section reached', { section: entry.target.getAttribute('aria-labelledby') });
+        seen.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -40% 0px' });
+    sections.forEach((s) => seen.observe(s));
+  }
+
+  // Time with the tab visible
+  const marks = [30, 60, 180];
+  let visibleSeconds = 0;
+  const timer = setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    visibleSeconds += 1;
+    if (marks.includes(visibleSeconds)) track('Time on case', { seconds: String(visibleSeconds) });
+    if (visibleSeconds >= marks[marks.length - 1]) clearInterval(timer);
+  }, 1000);
+})();
