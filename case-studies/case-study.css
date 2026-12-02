@@ -605,8 +605,14 @@
 }
 .cs-lessons h3 { margin: 0; }
 .cs-lessons p { margin-top: 4px !important; font-size: 14px; line-height: 22px; }
-.cs-next { margin-top: 32px; }
+.cs-next { margin-top: 32px; display: flex; flex-direction: column; align-items: flex-start; gap: 32px; }
 .cs-next a { font-size: 16px; font-weight: 500; color: var(--ink); text-underline-offset: 4px; }
+/* Next case study: a label and the next title, linking to it */
+.cs-next a.cs-next__case { display: block; padding: 16px; border-radius: 12px; background: #FFFFFF; box-shadow: var(--cs-shadow), 0 0 0 1px rgba(30, 41, 59, .06); text-decoration: none; }
+.cs-next__meta { display: block; margin-top: 4px; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--ink-soft); }
+.cs-next__case .cs-label { display: block; color: var(--ink-soft); }
+.cs-next__title { display: block; margin-top: 4px; max-width: 18em; font-family: var(--font-display); font-weight: 300; font-size: 24px; line-height: 32px; color: var(--ink-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: transparent; transition: text-decoration-color var(--dur-short) var(--ease); }
+.cs-next__case:hover .cs-next__title { text-decoration-color: currentColor; }
 
 /* ---------- Raw data dialog ---------- */
 
@@ -792,3 +798,22 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+.cs-next__arrow { display: inline-block; width: 20px; height: 20px; vertical-align: -3px; transition: transform var(--dur-short) var(--ease); }
+.cs-next__case:hover .cs-next__arrow,
+.cs-next__case:focus-visible .cs-next__arrow { transform: translateX(4px); }
+/* Next case study: one link card across the column, a preview of the next case's Work image on
+   its color (decorative; the text names the case) and the text. Image on top on phones, side by side
+   from 700px. */
+.cs-next__cases { display: grid; width: 100%; }
+.cs-next a.cs-next__case--media { display: grid; padding: 0; overflow: hidden; }
+.cs-next__media { display: block; position: relative; height: 200px; overflow: hidden; background: var(--panel-bg); }
+.cs-next__media img { position: absolute; left: 24px; top: 24px; width: 170%; max-width: none; height: auto; border-radius: 6px; transition: transform var(--dur-medium) var(--ease); }
+.cs-next__case--media:hover .cs-next__media img { transform: translateY(-4px); }
+.cs-next__text { display: block; padding: 16px; }
+@media (min-width: 700px) {
+  .cs-next a.cs-next__case--media { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .cs-next__media { height: 100%; min-height: 220px; }
+  .cs-next__text { padding: 24px; }
+}
+
+.cs-next__nowrap { white-space: nowrap; }

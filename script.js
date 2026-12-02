@@ -64,7 +64,7 @@
       '<p class="case-eyebrow">' +
         '<span class="project-tab-num">' + p.num + '</span>' +
         '<span class="case-name">' + p.name + '</span>' +
-        '<span class="case-client">' + p.client + '</span>' +
+        '<span class="case-client">' + p.client + ' · ' + p.tag + '</span>' +
       '</p>' +
       '<div class="project-copy">' +
         '<p class="project-tag">' + p.tag + '</p>' +

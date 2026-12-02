@@ -393,6 +393,17 @@ a.cta svg { transition: transform var(--dur-short) var(--ease); }
   inset: 0;
   z-index: 1;
 }
+/* The title is part of the stretched link: underline it on hover and when the link has focus.
+   Only projects with a case study (the NDA project has no link). */
+.project-copy .display {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--dur-short) var(--ease);
+}
+.project-copy:has(.cta--stretched):hover .display,
+.project-copy:has(.cta--stretched:focus-visible) .display { text-decoration-color: currentColor; }
 .project-copy:hover a.cta svg,
 a.cta:focus-visible svg { transform: translateX(4px); }
 
@@ -840,11 +851,14 @@ a.cta:focus-visible svg { transform: translateX(4px); }
     padding: 0;
     height: auto;
   }
+  /* One row of tabs, as on desktop: long titles and client lines wrap instead of the row */
   .view--work .projects {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 8px 40px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
+    justify-content: start;
+    align-items: stretch;
+    gap: 8px 32px;
     padding: 0;
     width: auto;
   }
