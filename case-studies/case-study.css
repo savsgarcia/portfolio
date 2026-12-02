@@ -800,3 +800,13 @@
 .cs-next__arrow { display: inline-block; vertical-align: -3px; transition: transform var(--dur-short) var(--ease); }
 .cs-next__case:hover .cs-next__arrow,
 .cs-next__case:focus-visible .cs-next__arrow { transform: translateX(4px); }
+/* Previous and next case studies: stacked on phones, side by side from 700px (next on the right) */
+.cs-next__cases { display: grid; gap: 32px; width: 100%; }
+.cs-next__arrow--back { margin-right: 2px; }
+.cs-next__case--prev:hover .cs-next__arrow--back,
+.cs-next__case--prev:focus-visible .cs-next__arrow--back { transform: translateX(-4px); }
+@media (min-width: 700px) {
+  .cs-next__cases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+  .cs-next__cases .cs-next__case:not(.cs-next__case--prev) { text-align: right; justify-self: end; }
+  .cs-next__cases .cs-next__case:not(.cs-next__case--prev) .cs-next__title { margin-left: auto; }
+}
