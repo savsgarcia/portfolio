@@ -840,11 +840,14 @@ a.cta:focus-visible svg { transform: translateX(4px); }
     padding: 0;
     height: auto;
   }
+  /* One row of tabs, as on desktop: long titles and client lines wrap instead of the row */
   .view--work .projects {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 8px 40px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
+    justify-content: start;
+    align-items: stretch;
+    gap: 8px 32px;
     padding: 0;
     width: auto;
   }

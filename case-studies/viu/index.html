@@ -178,14 +178,14 @@
 
         <div class="cs-controls">
           <div class="cs-controls__left">
-            <button class="cs-btn" type="button" id="raw-open" aria-haspopup="dialog" data-umami-event="See raw data">See raw data</button>
-            <div class="cs-segmented" role="group" aria-label="Screen version">
+            <button class="cs-btn" type="button" id="raw-open" data-interaction="raw-data" aria-haspopup="dialog" data-umami-event="See raw data">See raw data</button>
+            <div class="cs-segmented" data-interaction="version" role="group" aria-label="Screen version">
               <button type="button" data-version="tested" aria-pressed="true" data-umami-event="Validation version" data-umami-event-version="tested">Tested</button>
               <button type="button" data-version="final" aria-pressed="false" data-umami-event="Validation version" data-umami-event-version="final">Final</button>
             </div>
           </div>
           <div class="cs-controls__right">
-            <button class="cs-switch" type="button" role="switch" aria-checked="true" id="annotations-switch" aria-describedby="annotations-hint" data-umami-event="Annotations switch">
+            <button class="cs-switch" type="button" role="switch" aria-checked="true" id="annotations-switch" data-interaction="annotations" aria-describedby="annotations-hint" data-umami-event="Annotations switch">
               <span class="cs-switch__label">Show annotations</span>
               <span class="cs-switch__track" aria-hidden="true"></span>
             </button>

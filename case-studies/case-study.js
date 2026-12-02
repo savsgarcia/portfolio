@@ -319,3 +319,47 @@
     if (visibleSeconds >= marks[marks.length - 1]) clearInterval(timer);
   }, 1000);
 })();
+
+// Interactive pieces (tour, flowchart, switches, dialogs, scrollable screens): two Umami events
+// per piece, each sent once per page view. "Interaction seen" when at least half of it, or half
+// the screen's height, is in view; "Interaction used" on the first pointer, key or scroll inside it.
+// Pieces are marked in the HTML with data-interaction="name"; pieces that share a name count once.
+(function () {
+  'use strict';
+  const match = location.pathname.match(/case-studies\/([^/]+)/);
+  const pieces = Array.from(document.querySelectorAll('[data-interaction]'));
+  if (!match || !pieces.length) return;
+  const track = (name, data) => {
+    if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, Object.assign({ case: match[1] }, data));
+  };
+  const seenNames = new Set();
+  const usedNames = new Set();
+
+  if ('IntersectionObserver' in window) {
+    const watcher = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const name = entry.target.dataset.interaction;
+        if (!entry.isIntersecting || seenNames.has(name)) return;
+        const needed = Math.min(entry.boundingClientRect.height, window.innerHeight) * 0.5;
+        if (entry.intersectionRect.height < needed) return;
+        seenNames.add(name);
+        track('Interaction seen', { interaction: name });
+        pieces.filter((p) => p.dataset.interaction === name).forEach((p) => watcher.unobserve(p));
+      });
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+    pieces.forEach((p) => watcher.observe(p));
+  }
+
+  pieces.forEach((piece) => {
+    const name = piece.dataset.interaction;
+    const used = (e) => {
+      if (e.type === 'keydown' && !['Enter', ' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+      if (usedNames.has(name)) return;
+      usedNames.add(name);
+      track('Interaction used', { interaction: name });
+    };
+    piece.addEventListener('pointerdown', used, { passive: true });
+    piece.addEventListener('keydown', used);
+    piece.addEventListener('scroll', used, { passive: true, capture: true });
+  });
+})();

@@ -214,7 +214,7 @@
           <li><span class="cs-hard__num" aria-hidden="true">04</span><h3>Attributes come first</h3><p>A regimen can’t be signed or started until its attributes, like intent or line of therapy, are complete.</p></li>
         </ol>
 
-        <div class="fl" id="flow">
+        <div class="fl" id="flow" data-interaction="flowchart">
           <div class="fl-head">
             <div>
               <p class="cs-label">Try the flow</p>
@@ -274,7 +274,7 @@
           <p>The workgroups brought it back. Behind “Start” sat a setup screen with visit types and phase actions (step 2 in the walkthrough below). One organization tells its oncologists never to touch it; another has seen a lab phase removed by accident. Regimens follow national guidelines, so the defaults are almost always right, yet the screen presented each one as a decision. Clinicians asked to hide it.</p>
           <p>I explored two ways to take it out of her path:</p>
         </div>
-        <div class="os-options" tabindex="0" role="region" aria-label="Two options explored. Scroll sideways to see both.">
+        <div class="os-options" data-interaction="options" tabindex="0" role="region" aria-label="Two options explored. Scroll sideways to see both.">
           <figure>
             <img class="os-screen" src="img/option-1.webp" width="2880" height="1620" loading="lazy" alt="Option A: a small modal over the signed regimen asks only for the visit and start time, prefilled with Future visit, outpatient, March 23, 2026 at 8:00 AM, with Cancel and Continue.">
             <figcaption><span class="cs-label">Option A · Ask less</span>A small modal with only the visit and start time, filled in from the plan. Phase actions leave the screen; one Continue confirms.</figcaption>
@@ -299,7 +299,7 @@
           </div>
         </div>
 
-        <div class="os-tour" role="region" aria-label="Walkthrough: from a signed regimen to an adjusted dose">
+        <div class="os-tour" data-interaction="tour" role="region" aria-label="Walkthrough: from a signed regimen to an adjusted dose">
           <ol class="os-tour__steps">
             <li class="os-tour__step" data-chapter="Start the cycle" data-x="67.2" data-y="33.3" data-ny="72" data-action="Start cycle 1">
               <figure>
@@ -322,7 +322,7 @@
             <li class="os-tour__step" data-chapter="Adjust the doses" data-x="27.7" data-y="18.8" data-ny="27" data-action="Open dose calculations">
               <figure>
                 <img class="os-screen" src="img/calc-1.webp" width="2880" height="1620" alt="Cycle 1 of 4 of the pemetrexed and cisplatin regimen, last updated by Nadia Reyes, MD, with a Dose calculations link and a check mark under the title.">
-                <figcaption>The cycle opens as one page: orders on the left, Day 1 on the right with an estimated time for each. Dose calculations sits under the title. <button type="button" class="os-compare-open" data-dialog="os-compare">Compare with the legacy offsets</button></figcaption>
+                <figcaption>The cycle opens as one page: orders on the left, Day 1 on the right with an estimated time for each. Dose calculations sits under the title. <button type="button" class="os-compare-open" data-dialog="os-compare" data-interaction="compare">Compare with the legacy offsets</button></figcaption>
               </figure>
             </li>
             <li class="os-tour__step" data-chapter="Adjust the doses" data-x="95.7" data-y="14.6" data-action="Edit cisplatin">
