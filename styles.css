@@ -144,9 +144,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .brand-name {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 24px;
-  line-height: 20px;
-  font-variation-settings: "opsz" 24;
+  font-size: 28px;
+  line-height: 28px;
+  letter-spacing: -0.05em;
+  font-variation-settings: "opsz" 28;
 }
 .brand-role {
   font-size: 14px;
@@ -160,31 +161,34 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   gap: 16px;
   margin-top: calc(var(--top) - 82px);
 }
+/* Nav in Inter: medium, the current page bold with a green dot before it
+   (the green underline is kept for the Work project tabs only) */
 .nav-link {
   position: relative;
-  font-family: var(--font-display);
-  font-weight: 300;
+  font-family: var(--font-sans);
+  font-weight: 500;
   font-size: 28px;
   line-height: 32px;
   padding-bottom: 8px;
   color: var(--faint);
   text-decoration: none;
-  font-variation-settings: "opsz" 48;
   transition: color var(--dur-short) var(--ease);
 }
-.nav-link::after {
+/* The dot hangs in the margin, so the words stay aligned */
+.nav-link::before {
   content: "";
   position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 2px;
+  left: -0.5em;
+  top: calc(50% - 4px - 0.125em); /* centered on the text, above the 8px bottom padding */
+  width: 0.25em;
+  height: 0.25em;
+  border-radius: 50%;
   background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-medium) var(--ease);
+  display: none;
 }
 .nav-link:hover { color: var(--ink); }
-.nav-link[aria-current="page"] { color: var(--ink); }
-.nav-link[aria-current="page"]::after { transform: scaleX(1); }
+.nav-link[aria-current="page"] { color: var(--ink); font-weight: 700; }
+.nav-link[aria-current="page"]::before { display: block; }
 
 .contact {
   margin-top: auto;
@@ -591,7 +595,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .menu-open .menu-toggle .icon-close { display: block; }
 
   .brand--compact { align-items: flex-start; text-align: left; }
-  .brand--compact .brand-name { font-size: 20px; }
+  .brand--compact .brand-name { font-size: 20px; line-height: 20px; }
   .brand--compact .brand-role { font-size: 13px; }
 
   .layout {
