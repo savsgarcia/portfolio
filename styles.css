@@ -144,9 +144,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .brand-name {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 24px;
-  line-height: 20px;
-  font-variation-settings: "opsz" 24;
+  font-size: 28px;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 28;
 }
 .brand-role {
   font-size: 14px;
@@ -591,7 +592,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .menu-open .menu-toggle .icon-close { display: block; }
 
   .brand--compact { align-items: flex-start; text-align: left; }
-  .brand--compact .brand-name { font-size: 20px; }
+  .brand--compact .brand-name { font-size: 20px; line-height: 20px; }
   .brand--compact .brand-role { font-size: 13px; }
 
   .layout {
