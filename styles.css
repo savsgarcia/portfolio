@@ -144,10 +144,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .brand-name {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 28px;
-  line-height: 28px;
+  font-size: 32px;
+  line-height: 32px;
   letter-spacing: -0.02em;
-  font-variation-settings: "opsz" 28;
+  font-variation-settings: "opsz" 32;
 }
 .brand-role {
   font-size: 14px;
@@ -158,8 +158,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
-  margin-top: calc(var(--top) - 82px);
+  gap: 8px;
+  margin-top: calc(var(--top) - 72px); /* 40px padding + the 32px name: the first link lines up with the Work tabs */
 }
 .nav-link {
   position: relative;
@@ -167,29 +167,26 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font-weight: 300;
   font-size: 28px;
   line-height: 32px;
-  letter-spacing: -0.02em;
+  letter-spacing: -2px;
   padding-bottom: 8px;
   color: var(--faint);
   text-decoration: none;
   font-variation-settings: "opsz" 48;
   transition: color var(--dur-short) var(--ease);
 }
-/* Current page: a small green dot in the margin before it, so the words stay aligned */
-.nav-link::before {
+.nav-link::after {
   content: "";
   position: absolute;
-  left: -0.5em;
-  top: calc(50% - 4px - 0.125em); /* centered on the text, above the 8px bottom padding */
-  width: 0.25em;
-  height: 0.25em;
-  border-radius: 50%;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
   background: var(--accent);
-  opacity: 0;
-  transition: opacity var(--dur-short) var(--ease);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-medium) var(--ease);
 }
 .nav-link:hover { color: var(--ink); }
 .nav-link[aria-current="page"] { color: var(--ink); }
-.nav-link[aria-current="page"]::before { opacity: 1; }
+.nav-link[aria-current="page"]::after { transform: scaleX(1); }
 
 .contact {
   margin-top: auto;
@@ -595,9 +592,8 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .menu-open .menu-toggle .icon-open { display: none; }
   .menu-open .menu-toggle .icon-close { display: block; }
 
-  .brand--compact { align-items: flex-start; text-align: left; }
+  .brand--compact { align-items: flex-start; align-self: center; text-align: left; }
   .brand--compact .brand-name { font-size: 20px; line-height: 20px; }
-  .brand--compact .brand-role { font-size: 13px; }
 
   .layout {
     display: block;

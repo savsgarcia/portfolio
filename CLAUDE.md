@@ -17,7 +17,7 @@ Analytics: Umami Cloud (no cookies, no personal data, so no cookie banner). The 
 
 Motion: one language, set in `styles.css` (`--ease`, `--dur-short` 150ms, `--dur-medium` 250ms, `--dur-long` 500ms). Views fade in when switched (`view-in`); a case study page rises in from below when it opens (`cs-page-in` on `.cs-main`, 700ms); case study blocks settle in as they reach the screen (`.cs-reveal`, `case-study.js`); impact numbers (`.cs-stat`) count up once, with the final value in a visually hidden span; the Order sets tour changes screens without animation. With `prefers-reduced-motion` nothing moves: the JS effects don't start and every transition or animation is near-instant. Tests run with reduced motion, so pages are checked at rest.
 
-Brand: the name is "saúl garcía" in lowercase Fraunces 400 (28/28px in the sidebar, 20/20px in the top bar, letter-spacing −2%). Nav links (Fraunces) also use letter-spacing −2%; the current page shows a small green dot in the margin before it, no underline (the green underline is for the Work project tabs).
+Brand: the name alone, "saúl garcía" in lowercase Fraunces 400 (32/32px in the sidebar, 20/20px in the top bar, letter-spacing −2%), with no role line below. Nav links: Fraunces 28/32px, letter-spacing −2px, 8px apart; the current page has the green underline.
 
 Design source: Figma file "Portfolio", page "Moodboard". Fonts: Fraunces (display), Inter (text), IBM Plex Mono (labels).
 
