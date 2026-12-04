@@ -865,6 +865,8 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .view--work .project-tab { padding-top: 0; }
   .view--work .project-tab-title { white-space: normal; }
   .view--work .project-copy .display { font-size: 64px; line-height: 1.04; text-wrap: balance; }
+  /* Keeps the tallest project's height, so switching projects never moves the tabs (script.js) */
+  .view--work > .col--text .project-copy { min-height: var(--copy-min, 0); }
   .view--work .project-copy .lede { max-width: 580px; }
 
   /* Images centered in the panel's height (translate, so the switch's transform still works) */

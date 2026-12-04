@@ -192,5 +192,37 @@
   });
   navLinks.forEach(function (a) { a.addEventListener('click', closeMenu); });
 
+  /* ---------- Steady project copy (small desktop) ---------- */
+  // The tabs and copy are centered vertically. Titles take two or three lines, so the copy would
+  // change height with each project and move the tabs. The copy keeps the height of the tallest
+  // project at the current width (--copy-min), measured on a hidden, inert copy of the block.
+  function sizeCopy() {
+    const copy = panel.querySelector('.project-copy');
+    const width = copy.getBoundingClientRect().width;
+    if (!width) return;
+    const probe = copy.cloneNode(true);
+    probe.setAttribute('aria-hidden', 'true');
+    probe.inert = true;
+    probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;min-height:0;width:' + width + 'px';
+    copy.parentNode.appendChild(probe);
+    let tallest = 0;
+    Object.values(projects).forEach(function (p) {
+      probe.querySelector('[data-field="tag"]').textContent = p.tag;
+      probe.querySelector('[data-field="title"]').innerHTML = p.title;
+      probe.querySelector('[data-field="description"]').textContent = p.description;
+      probe.querySelector('[data-field="cta"]').innerHTML = p.cta;
+      tallest = Math.max(tallest, probe.getBoundingClientRect().height);
+    });
+    probe.remove();
+    panel.style.setProperty('--copy-min', Math.ceil(tallest) + 'px');
+  }
+  let sizeFrame;
+  window.addEventListener('resize', function () {
+    cancelAnimationFrame(sizeFrame);
+    sizeFrame = requestAnimationFrame(sizeCopy);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeCopy);
+  sizeCopy();
+
   showView(false);
 })();
