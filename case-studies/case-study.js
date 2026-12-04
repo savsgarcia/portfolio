@@ -26,10 +26,15 @@
   });
 
   // The active section is marked with aria-current="true".
+  // The section itself gets .is-current, which lights its eyebrow dot (case-study.css).
   function setCurrent(id) {
     indexLinks.forEach((a) => {
       if (a.hash === '#' + id) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
+    });
+    headings.forEach((h) => {
+      const section = h.closest('section');
+      if (section) section.classList.toggle('is-current', h.id === id);
     });
   }
 
