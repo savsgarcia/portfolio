@@ -817,3 +817,7 @@
 }
 
 .cs-next__nowrap { white-space: nowrap; }
+
+/* Reading progress bar (case-study.js): 3px across the top, in the case study's color */
+.cs-progress { position: fixed; top: 0; left: 0; right: 0; z-index: 60; height: 3px; pointer-events: none; }
+.cs-progress__fill { display: block; height: 100%; background: var(--cs-accent-line); transform: scaleX(0); transform-origin: left; }

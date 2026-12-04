@@ -167,25 +167,29 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font-weight: 300;
   font-size: 28px;
   line-height: 32px;
+  letter-spacing: -0.02em;
   padding-bottom: 8px;
   color: var(--faint);
   text-decoration: none;
   font-variation-settings: "opsz" 48;
   transition: color var(--dur-short) var(--ease);
 }
-.nav-link::after {
+/* Current page: a small green dot in the margin before it, so the words stay aligned */
+.nav-link::before {
   content: "";
   position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 2px;
+  left: -0.5em;
+  top: calc(50% - 4px - 0.125em); /* centered on the text, above the 8px bottom padding */
+  width: 0.25em;
+  height: 0.25em;
+  border-radius: 50%;
   background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-medium) var(--ease);
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease);
 }
 .nav-link:hover { color: var(--ink); }
 .nav-link[aria-current="page"] { color: var(--ink); }
-.nav-link[aria-current="page"]::after { transform: scaleX(1); }
+.nav-link[aria-current="page"]::before { opacity: 1; }
 
 .contact {
   margin-top: auto;
