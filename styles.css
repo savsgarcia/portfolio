@@ -271,7 +271,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* Desktop (1100px+): image panel takes 40% (50% from 1600px) of the viewport width.
    The project list sits above the intro, full width with 40px margins. */
-@media (min-width: 1681px) {
+@media (min-width: 100000px) { /* old sidebar layout, off while the top nav is tried */
   .view--work {
     grid-template-columns: minmax(0, 1fr) 50vw;
     grid-template-rows: auto 1fr;
@@ -290,7 +290,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* Desktop (1100px and up): one fluid scale instead of a jump at 1600px. The title grows with the
    window's width and is held back by its height, so it reaches the design's 96px only on large
    screens and stays within the window on shorter laptops. */
-@media (min-width: 1681px) {
+@media (min-width: 100000px) { /* old sidebar layout, off while the top nav is tried */
   .project-copy .display { font-size: clamp(40px, min(4vw, 6.8vh), 96px); line-height: 1.02; }
 }
 
@@ -559,7 +559,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
    Tablet & phone
    ========================================================== */
 
-@media (max-width: 1680px) {
+@media all {
   :root { --gutter: 20px; }
 
   body.menu-open { overflow: hidden; }
@@ -736,7 +736,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 /* Stacked use cases: only on tablet/phone */
 .work-stack { display: none; }
 
-@media (max-width: 1680px) {
+@media all {
   .view--work > .col--projects,
   .view--work > .col--text,
   .view--work > .col--visual { display: none; }
@@ -814,13 +814,13 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 }
 
 /* Tablet: project heading uses the case study title style (.cs-title below 1100px) */
-@media (min-width: 700px) and (max-width: 1680px) {
+@media (min-width: 700px) {
   .project-copy .display { font-size: 40px; line-height: 44px; letter-spacing: -0.01em; }
 }
 
 /* Small desktop (1025–1680px): same Work layout as desktop L,
    with the sidebar replaced by the top bar + hamburger menu. */
-@media (min-width: 1025px) and (max-width: 1680px) {
+@media (min-width: 1025px) {
   /* Top bar and open menu with 40px side margins, lined up with the Work columns */
   .topbar { padding-left: 40px; padding-right: 40px; }
   .sidebar { padding-left: 40px; padding-right: 40px; }
@@ -879,7 +879,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 
 /* Tablet to small desktop (700–1099px): About keeps the desktop
    column layout with dotted dividers; the menu stays in the hamburger. */
-@media (min-width: 700px) and (max-width: 1680px) {
+@media (min-width: 700px) {
   .view--about {
     display: grid;
     grid-template-columns: 18% minmax(0, 46%) 1fr;
@@ -900,6 +900,67 @@ a.cta:focus-visible svg { transform: translateX(4px); }
     padding: calc(clamp(48px, calc(var(--top) - 84px), 240px) + 7px) 24px 40px 32px;
   }
   .about-photo img { width: min(160px, 100%); height: auto; aspect-ratio: 1; }
+}
+
+/* ==========================================================
+   Desktop (1025px and up): top bar with the nav inline
+   Name in lowercase Fraunces; Work, Experience, About in Inter 14px, the current one bold with a dot,
+   and a line that runs to the right edge. The Work image panel reaches the top, under the bar.
+   ========================================================== */
+.brand-name--lower { display: none; }
+@media (min-width: 1025px) {
+  .topbar {
+    height: 72px;
+    padding: 0 40px;
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .menu-toggle { display: none; }
+  .brand--compact .brand-role,
+  .brand--compact .brand-name--full { display: none; }
+  .topbar .brand--compact { align-self: center; }
+  .brand--compact .brand-name--lower {
+    display: block;
+    font-size: 20px;
+    line-height: 20px;
+    letter-spacing: -0.05em;
+  }
+  /* The menu panel becomes the inline nav: fixed in the bar's row, from a quarter of the width to 72px from the right */
+  .sidebar {
+    position: fixed;
+    inset: 0 72px auto 25vw;
+    height: 72px;
+    z-index: 31;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    background: none;
+    overflow: visible;
+    visibility: visible;
+    opacity: 1;
+    transition: none;
+  }
+  .sidebar::after { content: ""; flex: 1; height: 1px; margin-left: 28px; background: var(--ink-strong); }
+  .sidebar > .contact { display: none; }
+  .nav { flex-direction: row; align-items: center; gap: 16px; margin: 0; }
+  .nav-link {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    padding: 0;
+    color: var(--ink-soft);
+    font-variation-settings: normal;
+  }
+  .nav-link::after { content: none; }
+  .nav-link:hover { color: var(--ink-strong); }
+  .nav-link[aria-current="page"] { font-weight: 700; color: var(--ink-strong); }
+  .nav-link[aria-current="page"]::before { content: "•"; margin-right: 6px; }
+  /* Work: transparent bar, the image panel runs up under it */
+  body:has(#view-work:not([hidden])) .topbar { background: transparent; }
+  .view--work { min-height: 100dvh; margin-top: -72px; grid-template-rows: minmax(88px, 1fr) auto auto 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
