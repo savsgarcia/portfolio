@@ -144,9 +144,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .brand-name {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 24px;
-  line-height: 20px;
-  font-variation-settings: "opsz" 24;
+  font-size: 32px;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 32;
 }
 .brand-role {
   font-size: 14px;
@@ -157,8 +158,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
-  margin-top: calc(var(--top) - 82px);
+  gap: 8px;
+  margin-top: calc(var(--top) - 94px); /* 40px padding + the name (32px) and role (4px gap + 18px): the first link lines up with the Work tabs */
 }
 .nav-link {
   position: relative;
@@ -590,8 +591,8 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .menu-open .menu-toggle .icon-open { display: none; }
   .menu-open .menu-toggle .icon-close { display: block; }
 
-  .brand--compact { align-items: flex-start; text-align: left; }
-  .brand--compact .brand-name { font-size: 20px; }
+  .brand--compact { align-items: flex-start; align-self: center; text-align: left; }
+  .brand--compact .brand-name { font-size: 20px; line-height: 20px; }
   .brand--compact .brand-role { font-size: 13px; }
 
   .layout {
@@ -865,6 +866,8 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .view--work .project-tab { padding-top: 0; }
   .view--work .project-tab-title { white-space: normal; }
   .view--work .project-copy .display { font-size: 64px; line-height: 1.04; text-wrap: balance; }
+  /* Keeps the tallest project's height, so switching projects never moves the tabs (script.js) */
+  .view--work > .col--text .project-copy { min-height: var(--copy-min, 0); }
   .view--work .project-copy .lede { max-width: 580px; }
 
   /* Images centered in the panel's height (translate, so the switch's transform still works) */

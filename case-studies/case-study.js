@@ -26,10 +26,15 @@
   });
 
   // The active section is marked with aria-current="true".
+  // The section itself gets .is-current, which lights its eyebrow dot (case-study.css).
   function setCurrent(id) {
     indexLinks.forEach((a) => {
       if (a.hash === '#' + id) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
+    });
+    headings.forEach((h) => {
+      const section = h.closest('section');
+      if (section) section.classList.toggle('is-current', h.id === id);
     });
   }
 
@@ -362,4 +367,27 @@
     piece.addEventListener('keydown', used);
     piece.addEventListener('scroll', used, { passive: true, capture: true });
   });
+})();
+
+// Reading progress: a thin bar across the top of the window, in the case study's color
+// (--cs-accent-line), filling as the page scrolls. Decorative (aria-hidden); it follows the scroll
+// directly, without animation.
+(function () {
+  'use strict';
+  const bar = document.createElement('div');
+  bar.className = 'cs-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  bar.innerHTML = '<span class="cs-progress__fill"></span>';
+  document.body.prepend(bar);
+  const fill = bar.firstElementChild;
+  let frame;
+  function update() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1;
+    fill.style.transform = 'scaleX(' + progress + ')';
+  }
+  function onScroll() { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
 })();

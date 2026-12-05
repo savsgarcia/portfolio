@@ -129,11 +129,18 @@
   text-transform: uppercase;
   color: var(--ink-strong);
 }
+/* The dot is grey until its section is the one on screen; then it lights up green with a soft halo */
 .cs-eyebrow--dot::before {
   content: "";
   width: 8px; height: 8px;
   border-radius: 50%;
+  background: #C9C6BC;
+  box-shadow: 0 0 0 0 rgba(84, 132, 57, 0);
+  transition: background-color var(--dur-medium) var(--ease), box-shadow var(--dur-medium) var(--ease);
+}
+.is-current > .cs-eyebrow--dot::before {
   background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(84, 132, 57, .18);
 }
 
 .cs-title {
@@ -817,3 +824,7 @@
 }
 
 .cs-next__nowrap { white-space: nowrap; }
+
+/* Reading progress bar (case-study.js): 5px across the top, in the site's green accent */
+.cs-progress { position: fixed; top: 0; left: 0; right: 0; z-index: 60; height: 5px; pointer-events: none; }
+.cs-progress__fill { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
