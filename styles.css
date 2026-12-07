@@ -1083,7 +1083,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 .live-toggle svg { width: 18px; height: 18px; }
 .live-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Journeys (Order sets, VIU): three case study screens side by side; live.js moves the camera.
+/* VIU: the Figma screens played by live.js in one rounded screen, centered in the panel.
    The static image stays underneath and shows whenever the loop doesn't run (reduced motion,
    no JavaScript, before the screens load, panels too short to read). */
 .live-comp { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity var(--dur-long) var(--ease); }
@@ -1091,49 +1091,19 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 .col--visual:has(> .live-comp.is-live:not(.is-small)) > .project-image,
 .case-visual:has(> .live-comp.is-live:not(.is-small)) > .project-image { visibility: hidden; }
 .live-comp__canvas { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
-.lj-screen {
-  position: absolute; overflow: hidden;
-  border-radius: var(--r);
-  background: #fff;
-  box-shadow: 0 30px 80px rgba(30, 41, 59, .16), 0 4px 14px rgba(30, 41, 59, .08);
-}
-.lj-screen img { position: absolute; max-width: none; }
-.lj-dot {
-  position: absolute; left: -14px; top: -14px; z-index: 2;
-  width: 28px; height: 28px; border-radius: 50%;
-  border: 2px solid var(--accent);
-  background: rgba(84, 132, 57, .10);
-  box-shadow: 0 0 0 5px rgba(84, 132, 57, .14);
-  opacity: 0;
-}
-.cx-note {
-  position: absolute; left: 0; top: 0; z-index: 2; margin: 0;
-  display: flex; align-items: center; gap: 8px;
-  padding: 8px 13px 8px 10px;
-  border-radius: 8px;
-  background: #fff;
-  border: 1px solid rgba(84, 132, 57, .35);
-  box-shadow: 0 8px 22px rgba(30, 41, 59, .12);
-  font: 500 14px/1.3 var(--font-sans);
-  color: var(--ink-strong);
-  white-space: nowrap;
-  opacity: 0;
-}
-.cx-note i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--accent); }
-
-/* VIU: a phone built from the Figma screens (375-point scale, scaled by live.js) */
-.lp-phone {
+.lp-screen {
   position: absolute; left: 0; top: 0;
-  width: 399px; height: 764px; padding: 12px;
-  border-radius: 56px;
-  background: #1E2533;
-  box-shadow: 0 40px 90px rgba(30, 41, 59, .22), 0 6px 18px rgba(30, 41, 59, .12);
+  width: 375px; height: 700px; overflow: hidden;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 40px 90px rgba(30, 41, 59, .16), 0 6px 18px rgba(30, 41, 59, .08);
 }
-.lp-screen { position: relative; width: 375px; height: 740px; overflow: hidden; border-radius: 44px; background: #fff; }
 .lp-page { position: absolute; left: 0; top: 0; width: 375px; }
 .lp-page img { display: block; width: 375px; height: auto; max-width: none; }
-.lp-page--policy { box-shadow: -12px 0 30px rgba(30, 41, 59, .12); background: #fff; }
-.lp-status { position: absolute; left: 0; top: 0; width: 375px; height: 44px; background: #fff url("assets/img/live/viu-home.webp") 0 0 / 375px auto no-repeat; }
+.lp-page--policy { background: #fff; box-shadow: -12px 0 30px rgba(30, 41, 59, .12); }
+.lp-slice { width: 375px; background-size: 375px auto; background-repeat: no-repeat; }
+.lp-open { height: 0; overflow: hidden; }
+.lp-plus { position: absolute; left: 316px; top: 546px; width: 25.5px; height: 1.4px; margin-top: -0.7px; background: #226394; transform-origin: 50% 50%; }
 .lp-finger {
   position: absolute; left: -22px; top: -22px; z-index: 3;
   width: 44px; height: 44px; border-radius: 50%;
