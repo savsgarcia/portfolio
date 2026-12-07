@@ -351,18 +351,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 .project-cta { margin-top: 24px; }
 
-/* One line of impact per project: a short result with an accent rule, between the description and the CTA */
-.project-impact {
-  margin-top: 20px;
-  padding-left: 12px;
-  border-left: 2px solid var(--accent);
-  font-size: 15px;
-  line-height: 22px;
-  font-weight: 500;
-  color: var(--ink-strong);
-}
-.project-impact[hidden] { display: none; }
-
 .cta {
   display: inline-flex;
   align-items: center;
