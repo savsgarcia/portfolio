@@ -1,10 +1,12 @@
 /* ==========================================================
    Live project images on Work
    Each project image plays a short loop of the real product, built over the image itself:
-   - Order sets: the walkthrough from the case study, a cursor clicking from screen to screen
-   - VIU: a cursor visits three design changes, each marked like a Final note
+   - Order sets: the dose calculator lowers cisplatin to 80%, then the cycle view shows it
+   - VIU: importing a policy, a renewal coming up, and an offer that asks first
    - Volana: a finger drags the loan slider, rates a member and opens the wallet details
-   The image stays underneath with its alt text; everything added is decorative (aria-hidden).
+   Order sets and VIU are compositions of a few components rebuilt in HTML (nothing cropped);
+   Volana is drawn over its image. The image stays with its alt text, and is what people see
+   with reduced motion or before the loop is ready; everything added is aria-hidden.
    Loops pause on hover, on keyboard focus, off screen and with the pause button, and never
    start with prefers-reduced-motion. Where the panel crops the image, the view pans to
    follow the action.
@@ -37,14 +39,15 @@
   const CURSOR = '<svg viewBox="0 0 20 20"><path d="M4 2.5l12 7.8-5.2 1.1-2.9 4.9z" fill="#fff" stroke="#1E293B" stroke-width="1.3" stroke-linejoin="round"/></svg>';
 
   // A pointer that travels between points (in % of the image) and clicks
-  function makeCursor(stage) {
+  function makeCursor(stage, pixels) {
     const c = el('live__cursor', stage);
     c.innerHTML = CURSOR;
     const ring = el('live__click', stage);
+    const place = pixels ? (e, x, y) => { e.style.left = x + 'px'; e.style.top = y + 'px'; } : pos;
     return {
-      at(x, y, opacity) { pos(c, x, y); c.style.opacity = opacity == null ? 1 : opacity; },
+      at(x, y, opacity) { place(c, x, y); c.style.opacity = opacity == null ? 1 : opacity; },
       click(x, y, p) { // p: 0..1 progress of the click ripple, or -1 for none
-        pos(ring, x, y);
+        place(ring, x, y);
         ring.style.opacity = p < 0 ? 0 : 1 - p;
         ring.style.transform = 'translate(-50%, -50%) scale(' + (0.3 + p * 0.9) + ')';
       }
@@ -69,108 +72,155 @@
 
   const scenes = {};
 
-  // Order sets: the case study's walkthrough. x / y are the click targets, in %.
-  scenes['order-sets'] = function (stage) {
-    const dir = 'case-studies/order-sets/img/';
-    const steps = [
-      { src: null, x: 71.2, y: 10.6 },                 // the Work image itself: Sign
-      { src: 'flow-6.webp', x: 67.2, y: 33.3 },
-      { src: 'flow-7.webp', x: 53, y: 35 },
-      { src: 'flow-8.webp', x: 96.2, y: 96.9 },
-      { src: 'calc-1.webp', x: 27.7, y: 18.8 },
-      { src: 'calc-2.webp', x: 95.7, y: 14.6 },
-      { src: 'calc-3.webp', x: 59.3, y: 22.8 },
-      { src: 'calc-4.webp', x: 59.3, y: 22.8 },
-      { src: 'calc-5.webp', x: 59.5, y: 33 },
-      { src: 'calc-6.webp', x: 95.4, y: 58 },
-      { src: 'calc-7.webp', x: 96.4, y: 97 },
-      { src: 'calc-8.webp', x: 47, y: 70, hold: true }
-    ];
-    const STEP = 1.5, HOLD = 2.6;
-    const shots = steps.map((s) => {
-      if (!s.src) return null;
-      const img = el('live__shot', stage, 'img');
-      img.alt = '';
-      img.decoding = 'async';
-      img.src = dir + s.src;
-      return img;
-    });
-    const cursor = makeCursor(stage);
-    const ready = Promise.all(shots.filter(Boolean).map((i) => (i.decode ? i.decode().catch(() => {}) : null)));
-    const duration = (steps.length - 1) * STEP + HOLD;
-    // Cursor keys: arrive at each target 0.65s into its step, click at 0.75s
-    const keys = [[0, 50, 60]];
-    steps.forEach((s, i) => { if (!s.hold) keys.push([i * STEP + 0.65, s.x, s.y]); });
-    keys.push([duration - 0.4, 60, 70], [duration, 50, 60]);
+  /* Order sets and VIU are compositions: a few of the product's components, rebuilt in HTML on a
+     720 × 540 canvas that scales to fit the panel. Nothing is cropped. */
 
-    return {
-      duration,
-      ready,
-      render(t) {
-        const i = Math.min(steps.length - 1, Math.floor(t / STEP));
-        shots.forEach((img, k) => { if (img) img.style.opacity = k === i ? 1 : 0; });
-        const [x, y] = path(keys, t);
-        const s = steps[i];
-        const local = t - i * STEP;
-        const last = s.hold;
-        cursor.at(x, y, last ? 1 - seg(t, duration - HOLD + 0.2, duration - HOLD + 0.6) + seg(t, duration - 0.6, duration) : 1);
-        cursor.click(s.x, s.y, !last && local > 0.72 ? seg(local, 0.72, 1.2) : -1);
-        return x;
-      }
-    };
-  };
+  // Center of an element in canvas pixels (layout position, before any animation moves it)
+  function center(e, canvas) {
+    let x = e.offsetWidth / 2, y = e.offsetHeight / 2;
+    for (let n = e; n && n !== canvas; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+    return [x, y];
+  }
+  const fade = (e, o, dy) => { e.style.opacity = o; e.style.transform = 'translateY(' + ((1 - o) * (dy || 0)) + 'px)'; };
 
-  // VIU: three design changes, each pinned like a Final note
-  scenes.viu = function (stage) {
-    const W = 1986, H = 1614;
-    // Each change: the element it marks (x0, y0, x1, y1 in image pixels) and its note below it
-    const notes = [
-      { r: [1550, 324, 1752, 378], t: 1.4, text: 'Import, not “add”' },
-      { r: [1462, 607, 1617, 633], t: 3.6, text: 'Renewal date, always in view' },
-      { r: [1567, 1219, 1641, 1257], t: 5.8, text: 'Offers that ask first' }
-    ];
-    notes.forEach((n) => { n.x = (n.r[0] + n.r[2]) / 2; n.y = (n.r[1] + n.r[3]) / 2; });
-    const els = notes.map((n, i) => {
-      const m = el('live__marker', stage);
-      m.textContent = i + 1;
-      pos(m, n.r[0] / W * 100, n.r[1] / H * 100); // on the element's top-left corner
-      const label = el('live__note', stage);
-      label.textContent = n.text;
-      label.style.right = (100 - n.r[2] / W * 100) + '%';
-      label.style.top = ((n.r[3] + 14) / H * 100) + '%';
-      return { m, label };
-    });
-    // Do you have pets? "Yes" gets picked
-    const yes = el('live__pick', stage);
-    box(yes, 1567, 1219, 1641, 1257, W, H);
-    const cursor = makeCursor(stage);
-    const duration = 10;
-    const keys = [[0, 62, 92], [0.4, 62, 92]];
-    notes.forEach((n) => { keys.push([n.t - 0.3, n.x / W * 100, n.y / H * 100]); keys.push([n.t + 0.9, n.x / W * 100 + 3, n.y / H * 100 + 1]); });
-    keys.push([duration - 0.6, 62, 92], [duration, 62, 92]);
+  // A green note, like the case study's Final notes
+  const NOTE = (text, cls) => '<p class="cx-note ' + (cls || '') + '"><i></i>' + text + '</p>';
 
+  // Order sets: the dose calculator drawer lowers cisplatin to 80%, then the cycle view shows it
+  scenes['order-sets'] = function (canvas) {
+    canvas.classList.add('cx-os');
+    canvas.innerHTML =
+      '<div class="os-day">' +
+        '<div class="os-day__head"><b><span class="os-chev"></span>Treatment regimen</b><small>3 medication orders</small></div>' +
+        '<div class="os-row"><div><b>KCL 20 mEq + Mag Sulfate</b><small>IV Piggyback 250 mL/hr</small></div><div class="os-time">Est. 8:00 AM<small>Anchor time</small></div></div>' +
+        '<div class="os-row"><div><b>PEMEtrexed</b><small>500 mg/m², IV Piggyback, infuse over 10 min</small></div><div class="os-time">Est. 9:00 AM</div></div>' +
+        '<div class="os-row os-row--cis"><div><b>CISplatin</b><small>75 mg/m², IV Piggyback, infuse over 2 hr</small>' +
+          '<em class="os-adj"><span>i</span>Dose adjustment: 80% (↓20%)</em><small class="os-final">Final dose: 60 mg/m² (96 mg) · Toxicity / Tolerance</small></div>' +
+          '<div class="os-time">Est. 10:10 AM</div></div>' +
+        '<div class="os-toast"><span>✓</span>Dose changes applied</div>' +
+      '</div>' +
+      '<div class="os-drawer">' +
+        '<div class="os-drawer__head"><b>Dose calculations</b><small>ONC NSCLC Pemetrexed/Cisplatin (1 of 4)</small></div>' +
+        '<div class="os-grid">' +
+          '<div><small>Medication</small>CISplatin</div><div><small>Target dose</small>75 mg/m²</div><div><small>Calculated dose</small>120 mg</div>' +
+          '<div><small>Dose adjustment</small><span class="os-select"><span class="os-pct">100%</span><span class="os-steps"><i class="os-down"></i><i></i></span></span></div>' +
+          '<div><small>Adjusted target dose</small><span class="os-target">75 mg/m²</span></div><div><small>Adjusted final dose</small><span class="os-dose">120 mg</span></div>' +
+        '</div>' +
+        '<div class="os-reason"><small>Adjust reason</small><span class="os-select os-select--wide"><span class="os-why"></span><i class="os-caret"></i></span><small class="os-req">Required</small></div>' +
+        '<div class="os-actions"><span class="os-btn">Cancel</span><span class="os-btn os-btn--primary">Update</span></div>' +
+      '</div>' +
+      NOTE('Every dose in one drawer', 'os-note1') + NOTE('Estimated times, not offsets', 'os-note2');
+    const q = (c) => canvas.querySelector(c);
+    const day = q('.os-day'), drawer = q('.os-drawer'), pct = q('.os-pct'), target = q('.os-target'), dose = q('.os-dose');
+    const why = q('.os-why'), req = q('.os-req'), update = q('.os-btn--primary'), adj = q('.os-adj'), fin = q('.os-final');
+    const cis = q('.os-row--cis'), toast = q('.os-toast'), n1 = q('.os-note1'), n2 = q('.os-note2'), times = canvas.querySelectorAll('.os-time');
+    const cursor = makeCursor(canvas, true);
+    let P = null;
+    const duration = 12;
+    const steps = [[0, '100%', '75 mg/m²', '120 mg'], [2.0, '90%', '67.5 mg/m²', '108 mg'], [2.7, '80%', '60 mg/m²', '96 mg']];
     return {
       duration,
       ready: Promise.resolve(),
       render(t) {
+        if (!P) P = { down: center(q('.os-down'), canvas), why: center(q('.os-select--wide'), canvas), up: center(update, canvas), out: [560, 520] };
+        // Drawer in, two clicks down, a reason, Update, drawer out
+        const dIn = ease(seg(t, 0.3, 0.9)) * (1 - ease(seg(t, 5.2, 5.7)));
+        drawer.style.opacity = dIn;
+        drawer.style.transform = 'translateX(' + ((1 - dIn) * 40) + 'px)';
+        const st = steps.filter((x) => t >= x[0]).pop();
+        pct.textContent = st[1]; target.textContent = st[2]; dose.textContent = st[3];
+        const reason = t >= 3.85;
+        why.textContent = reason ? 'Toxicity / Tolerance' : '';
+        req.style.opacity = t >= 2.0 && !reason ? 1 : 0;
+        update.classList.toggle('is-pressed', t > 4.85 && t < 5.15);
+        fade(n1, seg(t, 1.0, 1.4) * (1 - seg(t, 4.9, 5.3)), 6);
+        // The cycle view picks up the change
+        const done = seg(t, 5.6, 6.0) * (1 - seg(t, 10.6, 11.0));
+        adj.style.opacity = done; fin.style.opacity = done;
+        cis.style.setProperty('--flash', Math.sin(seg(t, 5.6, 6.6) * Math.PI));
+        fade(toast, seg(t, 5.9, 6.2) * (1 - seg(t, 8.4, 8.8)), 10);
+        fade(n2, seg(t, 6.6, 7.0) * (1 - seg(t, 10.4, 10.8)), 6);
+        times.forEach((e) => e.classList.toggle('is-lit', t > 6.6 && t < 10.6));
+        // Cursor
+        const keys = [[0, P.out[0], P.out[1]], [1.2, P.out[0], P.out[1]], [1.8, P.down[0], P.down[1]], [2.8, P.down[0], P.down[1]],
+          [3.6, P.why[0], P.why[1]], [4.0, P.why[0], P.why[1]], [4.7, P.up[0], P.up[1]], [5.4, P.up[0], P.up[1]], [6.4, P.out[0], P.out[1]], [duration, P.out[0], P.out[1]]];
         const [x, y] = path(keys, t);
-        cursor.at(x, y);
-        let clickAt = null;
-        els.forEach((e, i) => {
-          const n = notes[i];
-          const show = seg(t, n.t, n.t + 0.35) * (1 - seg(t, 8.2, 8.6));
-          e.m.style.opacity = show;
-          e.m.style.transform = 'translate(-50%, -50%) scale(' + (0.6 + 0.4 * ease(seg(t, n.t, n.t + 0.35))) + ')';
-          e.label.style.opacity = seg(t, n.t + 0.15, n.t + 0.5) * (1 - seg(t, 8.2, 8.6));
-          e.label.style.transform = 'translateY(' + (1 - ease(seg(t, n.t + 0.15, n.t + 0.5))) * -6 + 'px)';
-          if (t >= n.t - 0.15 && t < n.t + 0.4) clickAt = [n.x / W * 100, n.y / H * 100, seg(t, n.t - 0.15, n.t + 0.4)];
-        });
-        yes.style.opacity = seg(t, notes[2].t - 0.05, notes[2].t + 0.2) * (1 - seg(t, 8.2, 8.6));
-        cursor.click(clickAt ? clickAt[0] : 0, clickAt ? clickAt[1] : 0, clickAt ? clickAt[2] : -1);
-        return x;
+        cursor.at(x, y, seg(t, 1.0, 1.3) * (1 - seg(t, 5.8, 6.3)));
+        const click = [[1.95, P.down], [2.65, P.down], [3.8, P.why], [4.85, P.up]].find((c) => t >= c[0] && t < c[0] + 0.45);
+        cursor.click(click ? click[1][0] : 0, click ? click[1][1] : 0, click ? seg(t, click[0], click[0] + 0.45) : -1);
       }
     };
   };
+
+  // VIU: import a policy, a renewal coming up, and an offer that asks first
+  scenes.viu = function (canvas) {
+    canvas.classList.add('cx-viu');
+    let link = document.getElementById('live-poppins');
+    if (!link) { // the product's font, only when the loop runs
+      link = document.createElement('link');
+      link.id = 'live-poppins';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap';
+      link.loaded = new Promise((r) => { link.onload = link.onerror = r; });
+      document.head.appendChild(link);
+    }
+    const fontReady = (link.loaded || Promise.resolve()).then(() => document.fonts && document.fonts.load('600 14px Poppins'));
+    const ICON = {
+      home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-5h4v5"/></svg>',
+      car: '<svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4M3 16h18v3H3zM7 16v0M17 16v0M6.5 12h11"/></svg>',
+      key: '<svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v9H4zM9 20v-5h6v5"/><circle cx="12" cy="11" r="1.4"/></svg>',
+      paw: '<svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="2"/><circle cx="12" cy="6.5" r="2"/><circle cx="17" cy="9" r="2"/><path d="M8 17c0-3 1.8-5 4-5s4 2 4 5c0 1.6-1.4 2.3-4 2.3S8 18.6 8 17z"/></svg>'
+    };
+    const card = (cls, icon, type, name, by, price, chip) =>
+      '<div class="vu-card ' + cls + '"><span class="vu-ico">' + ICON[icon] + '</span>' +
+        '<div class="vu-who"><small>' + type + '</small><b>' + name + '</b><span>' + by + '</span></div>' +
+        '<div class="vu-price"><b>' + price + '</b><span class="vu-meta"><em class="vu-chip">' + chip + '</em><u>Get quotes</u></span></div></div>';
+    canvas.innerHTML =
+      '<div class="vu-head"><div><b>All your personal policies</b><small>See your insurance in one place.</small></div><span class="vu-import">Import a policy</span></div>' +
+      card('', 'home', 'Homeowner’s', '124 Rogahn Oval St', 'By CoAdvantage', '$4,320.00<span> / yr</span>', 'Renews Aug 14, 2027') +
+      card('vu-card--auto', 'car', 'Auto', '2020 Nissan Rogue', 'By Nationwide', '$3,920.00<span> / yr</span>', 'Renews Nov 2, 2026') +
+      card('vu-card--new', 'key', 'Renters', '88 Elm St, Apt 4', 'Imported from your carrier', '<span class="vu-sync"><i></i>Syncing…</span><span class="vu-synced">$1,140.00<span> / yr</span></span>', 'Renews Mar 3, 2027') +
+      '<div class="vu-offer"><span class="vu-ico">' + ICON.paw + '</span><div><b>Pet</b><span>Coverage for accidents and more</span>' +
+        '<p class="vu-ask">Do you have pets? <span class="vu-yes">Yes</span><span class="vu-no">No</span></p><p class="vu-quote">From $30/mo · <u>See quote</u></p></div></div>' +
+      NOTE('Import, not “add”', 'vu-note1') + NOTE('Renewal date, always in view', 'vu-note2') + NOTE('Offers that ask first', 'vu-note3');
+    const q = (c) => canvas.querySelector(c);
+    const imp = q('.vu-import'), nc = q('.vu-card--new'), sync = q('.vu-sync'), synced = q('.vu-synced'), chip = q('.vu-card--auto .vu-chip');
+    const yes = q('.vu-yes'), quote = q('.vu-quote'), ask = q('.vu-ask');
+    const n1 = q('.vu-note1'), n2 = q('.vu-note2'), n3 = q('.vu-note3');
+    const cursor = makeCursor(canvas, true);
+    let P = null;
+    const duration = 12;
+    return {
+      duration,
+      ready: Promise.race([fontReady, new Promise((r) => setTimeout(r, 2500))]),
+      render(t) {
+        if (!P) P = { imp: center(imp, canvas), yes: center(yes, canvas), out: [620, 300] };
+        imp.classList.toggle('is-pressed', t > 1.0 && t < 1.25);
+        fade(n1, seg(t, 1.2, 1.6) * (1 - seg(t, 9.8, 10.2)), 6);
+        const inn = ease(seg(t, 1.4, 1.9)) * (1 - ease(seg(t, 10.2, 10.7)));
+        nc.style.opacity = inn; nc.style.transform = 'translateY(' + (1 - inn) * 16 + 'px)';
+        const s = seg(t, 2.6, 2.9);
+        sync.style.opacity = 1 - s; synced.style.opacity = s;
+        const alert = t > 3.6 && t < 10.4;
+        chip.classList.toggle('is-alert', alert);
+        chip.textContent = alert ? 'Renews in 60 days' : 'Renews Nov 2, 2026';
+        fade(n2, seg(t, 3.8, 4.2) * (1 - seg(t, 9.8, 10.2)), 6);
+        const picked = t > 5.65 && t < 10.4;
+        yes.classList.toggle('is-on', picked);
+        ask.classList.toggle('is-done', picked);
+        quote.style.opacity = seg(t, 5.8, 6.2) * (1 - seg(t, 10.0, 10.4));
+        fade(n3, seg(t, 6.2, 6.6) * (1 - seg(t, 9.8, 10.2)), 6);
+        const keys = [[0, P.out[0], P.out[1]], [0.3, P.out[0], P.out[1]], [0.95, P.imp[0], P.imp[1]], [1.6, P.imp[0], P.imp[1]],
+          [2.4, P.out[0], P.out[1] + 40], [4.8, P.out[0] - 40, P.out[1] + 140], [5.55, P.yes[0], P.yes[1]], [6.4, P.yes[0], P.yes[1]], [7.4, P.out[0], P.out[1]], [duration, P.out[0], P.out[1]]];
+        const [x, y] = path(keys, t);
+        cursor.at(x, y, seg(t, 0.2, 0.5) * (1 - seg(t, 7.0, 7.4)));
+        const click = [[1.0, P.imp], [5.6, P.yes]].find((c) => t >= c[0] && t < c[0] + 0.45);
+        cursor.click(click ? click[1][0] : 0, click ? click[1][1] : 0, click ? seg(t, click[0], click[0] + 0.45) : -1);
+      }
+    };
+  };
+  scenes['order-sets'].comp = true;
+  scenes.viu.comp = true;
 
   // Volana: a finger drags the loan slider, rates Mariana and taps "Ver detalles"
   scenes.volana = function (stage) {
@@ -256,20 +306,32 @@
 
   function mount(img) {
     const key = (img.className.match(/project-image--([\w-]+)/) || [])[1];
-    if (!scenes[key] || img.closest('.live')) return;
+    if (!scenes[key] || img.closest('.live') || img.dataset.live) return;
     const host = img.parentElement; // .col--visual or .case-visual
+    let wrap, cam = null, stage, scene;
 
-    // The wrapper takes the image's place (and its sizing classes); the image goes inside it
-    const wrap = document.createElement('div');
-    wrap.className = img.className + ' live';
-    wrap.style.aspectRatio = img.getAttribute('width') + ' / ' + img.getAttribute('height');
-    const cam = el('live__cam', wrap);
-    img.replaceWith(wrap);
-    img.className = 'live__base';
-    cam.appendChild(img);
-    const stage = el('live__stage', cam);
-    stage.setAttribute('aria-hidden', 'true');
-    const scene = scenes[key](stage);
+    if (scenes[key].comp) {
+      // A composition covers the panel; the image stays underneath for reduced motion and slow networks
+      img.dataset.live = '1';
+      wrap = document.createElement('div');
+      wrap.className = 'live-comp';
+      wrap.setAttribute('aria-hidden', 'true');
+      stage = el('live-comp__canvas', wrap);
+      host.insertBefore(wrap, img.nextSibling);
+      scene = scenes[key](stage);
+    } else {
+      // The wrapper takes the image's place (and its sizing classes); the image goes inside it
+      wrap = document.createElement('div');
+      wrap.className = img.className + ' live';
+      wrap.style.aspectRatio = img.getAttribute('width') + ' / ' + img.getAttribute('height');
+      cam = el('live__cam', wrap);
+      img.replaceWith(wrap);
+      img.className = 'live__base';
+      cam.appendChild(img);
+      stage = el('live__stage', cam);
+      stage.setAttribute('aria-hidden', 'true');
+      scene = scenes[key](stage);
+    }
 
     // Pause button, one per panel
     let btn = host.querySelector(':scope > .live-toggle');
@@ -318,6 +380,15 @@
   }
   // Draws the scene at its time, and pans where the panel crops the image so the action stays in view
   function draw(p) {
+    if (!p.cam) { // composition: scale the canvas to fit the panel, centered
+      const W = p.wrap.clientWidth, H = p.wrap.clientHeight;
+      const k = Math.min(W / 720, H / 540, 1.3);
+      // Too small to read (phones): the static image stays
+      p.wrap.classList.toggle('is-small', k < 0.6);
+      p.stage.style.transform = 'translate(' + ((W - 720 * k) / 2).toFixed(1) + 'px, ' + ((H - 540 * k) / 2).toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
+      p.scene.render(p.t);
+      return;
+    }
     const focus = p.scene.render(p.t); // x of the action, in % of the image
     const hostW = p.host.clientWidth;
     const w = p.wrap.offsetWidth;
@@ -336,6 +407,7 @@
     });
   }, { threshold: 0.25 });
   document.addEventListener('visibilitychange', () => players.forEach(update));
+  window.addEventListener('resize', () => players.forEach((p) => { if (p.ready && !p.raf) draw(p); }));
 
   // Mount now and whenever the Work panel swaps its image (script.js) or the stack is filled
   const scan = () => document.querySelectorAll('.col--visual > img.project-image, .case-visual > img.project-image').forEach(mount);
