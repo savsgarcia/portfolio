@@ -226,3 +226,74 @@
 
   showView(false);
 })();
+
+/* ---------- Intro (first visit of the session to Work; see .intro in styles.css) ---------- */
+(function () {
+  'use strict';
+  const root = document.documentElement;
+  const intro = document.querySelector('.intro');
+  if (!intro || !root.classList.contains('has-intro')) return;
+
+  try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
+
+  // Wrap each word so it can rise in on its own (the key word keeps its <em>)
+  const text = intro.querySelector('.intro-text');
+  let i = 0;
+  const wrap = (node) => {
+    Array.from(node.childNodes).forEach((child) => {
+      if (child.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          const w = document.createElement('span');
+          w.className = 'intro-w';
+          w.style.setProperty('--i', i++);
+          w.textContent = part;
+          frag.appendChild(w);
+        });
+        child.replaceWith(frag);
+      } else if (child.nodeType === 1) {
+        wrap(child);
+      }
+    });
+  };
+  wrap(text);
+  const wordsEnd = i * 70 + 600;
+  intro.style.setProperty('--key-delay', wordsEnd - 200 + 'ms');
+  intro.style.setProperty('--meta-delay', wordsEnd + 'ms');
+  intro.classList.add('is-ready');
+
+  let done = false;
+  let timer;
+  const finish = (fast) => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    events.forEach((e) => window.removeEventListener(e, skip, true));
+    if (fast) intro.classList.add('is-fast');
+    intro.classList.add('is-leaving');
+    root.classList.add('intro-reveal');
+    const end = () => {
+      root.classList.remove('has-intro');
+      intro.remove();
+      setTimeout(() => root.classList.remove('intro-reveal'), 1400);
+    };
+    intro.addEventListener('transitionend', (e) => { if (e.target === intro) end(); }, { once: true });
+    setTimeout(end, 1000); // in case transitionend never fires
+  };
+  const skip = () => finish(true);
+  const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+  events.forEach((e) => window.addEventListener(e, skip, { capture: true, passive: true }));
+
+  const start = () => {
+    if (done) return;
+    requestAnimationFrame(() => {
+      intro.classList.add('is-playing');
+      // Words + underline + a short hold, then the page
+      timer = setTimeout(() => finish(false), wordsEnd + 1100);
+    });
+  };
+  // Wait for Fraunces (at most 600ms) so the words don't change font mid-animation
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 600))]).then(start);
+})();

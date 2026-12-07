@@ -909,3 +909,94 @@ a.cta:focus-visible svg { transform: translateX(4px); }
     transition-duration: .01ms !important;
   }
 }
+
+/* ---------- Intro ----------
+   First visit of the session to Work only (class set in <head>). Covers the page while the
+   phrase appears word by word, then slides up and the Work view settles in below it.
+   Decorative and aria-hidden: the page under it stays readable and focusable the whole time,
+   and any click, key, scroll or touch ends it (script.js). */
+
+.intro { display: none; }
+
+.has-intro .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  padding: 40px;
+  cursor: pointer;
+}
+.has-intro body { overflow: hidden; }
+
+.intro-inner { width: 100%; max-width: 1240px; margin: 0 auto; }
+
+.intro-text {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(40px, min(6.4vw, 10vh), 112px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--ink-strong);
+  text-wrap: balance;
+  max-width: 15em;
+}
+.intro-hi { display: block; color: var(--muted); }
+.intro-key { font-style: normal; color: var(--accent); position: relative; white-space: nowrap; }
+.intro-key::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0.02em;
+  height: max(2px, 0.04em);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 600ms var(--ease);
+}
+.intro.is-playing .intro-key::after { transform: scaleX(1); transition-delay: var(--key-delay, 1s); }
+
+.intro-meta {
+  margin-top: 32px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity var(--dur-long) var(--ease);
+}
+.intro.is-playing .intro-meta { opacity: 1; transition-delay: var(--meta-delay, 1.2s); }
+
+/* Words are wrapped by script.js; until then the text stays hidden so it never flashes */
+.intro-text { opacity: 0; }
+.intro.is-ready .intro-text { opacity: 1; }
+.intro-w {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.35em);
+  transition: opacity 500ms var(--ease), transform 700ms var(--ease);
+  transition-delay: calc(var(--i) * 70ms);
+}
+.intro.is-playing .intro-w { opacity: 1; transform: none; }
+
+.intro.is-leaving {
+  transform: translateY(-100%);
+  transition: transform 800ms cubic-bezier(.7, 0, .2, 1);
+}
+.intro.is-leaving.is-fast { transition-duration: 450ms; }
+
+/* The Work view settles in as the intro slides away */
+.intro-reveal .view--work { animation: work-in 900ms var(--ease) 250ms both; }
+.intro-reveal .topbar,
+.intro-reveal .sidebar { animation: header-in 900ms var(--ease) 350ms both; }
+@keyframes header-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes work-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 699px) {
+  .has-intro .intro { padding: 24px; }
+  .intro-meta { font-size: 12px; margin-top: 24px; }
+}

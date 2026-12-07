@@ -23,11 +23,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <!-- Intro: only on the first visit of the session to Work, and never with reduced motion. Set here so the page never flashes. -->
+  <script>
+    (function () {
+      try {
+        var h = location.hash;
+        if ((h === '' || h === '#work') && !sessionStorage.getItem('intro-seen') &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('has-intro');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <!-- Umami analytics: no cookies, no personal data. Only counts visits on the live site. -->
   <script defer src="https://cloud.umami.is/script.js" data-website-id="722e1d46-c88f-4b3c-b9a3-a9562d51b813" data-domains="saulgarcia.design,savsgarcia.github.io"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Intro (decorative, script.js): the phrase appears word by word, then the page is revealed.
+       Any click, key, scroll or touch ends it at once. -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro-inner">
+      <p class="intro-text"><span class="intro-hi">Hi, I’m Saúl.</span> I design <em class="intro-key">clarity</em> for high-stakes, data-dense software.</p>
+      <p class="intro-meta">Product designer · Healthcare, insurance, fintech</p>
+    </div>
+  </div>
 
   <div class="layout">
     <!-- Site header: top bar (tablet/phone) + sidebar (desktop, or the open menu on smaller screens) -->
