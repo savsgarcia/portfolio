@@ -1,11 +1,9 @@
 /* ==========================================================
    Live project images on Work
-   Each project image plays a short loop of the real product, built over the image itself:
-   - VIU: a finger opens the home policy, expands Coverage, scrolls and goes back
-   - Volana: a finger drags the loan slider, rates a member and opens the wallet details
-   VIU plays the Figma screens in one rounded screen; Volana is drawn over its image. Order sets
-   and order entry stay still. The image stays with its alt text, and is what people see
-   with reduced motion or before the loop is ready; everything added is aria-hidden.
+   Volana's image plays a short loop of the real product, drawn over the image itself: a finger
+   drags the loan slider, rates a member and opens the wallet details. The other projects stay
+   still. The image keeps its alt text and is what people see with reduced motion or before
+   the loop is ready; everything added is aria-hidden.
    Loops pause on hover, on keyboard focus, off screen and with the pause button, and never
    start with prefers-reduced-motion. Where the panel crops the image, the view pans to
    follow the action.
@@ -52,64 +50,6 @@
   /* ---------- Scenes ---------- */
 
   const scenes = {};
-
-  // VIU: the policies home and a home policy, as one screen with rounded corners. A finger
-  // opens the policy, expands Coverage, scrolls through it and goes back. Screens exported
-  // from Figma at 2x (375-point scale); the policy is cut into slices so Coverage can open.
-  scenes.viu = function (world) {
-    const VW = 375, VH = 700, CUT = 44; // the home's status bar is left out
-    const SRC = 'assets/img/live/viu-policy.webp';
-    // Policy slices, in points: top through the Coverage header, Coverage's content, the card's bottom edge, the rest
-    const A = [0, 577], C = [577, 1318], E = [1318, 1350], D = [1350, 2318];
-    const slice = (r, cls) => '<div class="lp-slice ' + (cls || '') + '" style="height:' + (r[1] - r[0]) + 'px;background-position:0 ' + (-r[0]) + 'px"></div>';
-    world.innerHTML =
-      '<div class="lp-screen">' +
-        '<div class="lp-page lp-page--home"><img alt="" src="assets/img/live/viu-home.webp" width="375" height="1444"></div>' +
-        '<div class="lp-page lp-page--policy">' + slice(A) + '<div class="lp-open">' + slice(C) + '</div>' + slice(E) + slice(D) +
-          '<i class="lp-plus"></i></div>' +
-        '<div class="lp-press"></div><div class="lp-finger"></div>' +
-      '</div>';
-    world.querySelectorAll('.lp-slice').forEach((e) => { e.style.backgroundImage = 'url("' + SRC + '")'; });
-    const q = (c) => world.querySelector(c);
-    const home = q('.lp-page--home'), policy = q('.lp-page--policy'), open = q('.lp-open'), plus = q('.lp-plus');
-    const press = q('.lp-press'), finger = q('.lp-finger');
-    const wave = (tt, a, b) => (1 - Math.cos(Math.PI * seg(tt, a, b))) / 2; // slow at both ends
-    const TAPS = [
-      { at: [190, 418 - CUT], from: [260, 600], move: [1.2, 1.85], hit: 2.0, show: [1.1, 2.4] },
-      { at: [329, 546], from: [250, 640], move: [3.7, 4.35], hit: 4.5, show: [3.6, 4.9] },
-      { at: [48, 87], from: [170, 330], move: [9.6, 10.25], hit: 10.4, show: [9.5, 10.75] }
-    ];
-    const pre = new Image(); pre.src = SRC;
-    const imgs = [...world.querySelectorAll('img'), pre];
-    return {
-      duration: 13,
-      ready: Promise.all(imgs.map((i) => i.decode().catch(() => {}))),
-      render(t, W, H) {
-        const k = Math.min(H * 0.86 / VH, W * 0.72 / VW, 1.2);
-        world.style.transform = 'translate(' + ((W - VW * k) / 2).toFixed(1) + 'px,' + ((H - VH * k) / 2).toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
-        // Push in after the tap on the card, pop back after the tap on Back
-        const push = ease(seg(t, 2.25, 2.9)) * (1 - ease(seg(t, 10.75, 11.4)));
-        home.style.transform = 'translate(' + (-push * VW * 0.3).toFixed(1) + 'px,' + (-CUT) + 'px)';
-        home.style.filter = 'brightness(' + (1 - push * 0.1) + ')';
-        // Coverage opens after its tap and closes again once the policy is off screen
-        const o = t < 12 ? wave(t, 4.65, 5.45) : 0;
-        open.style.height = ((C[1] - C[0]) * o).toFixed(1) + 'px';
-        plus.style.transform = 'rotate(' + (90 * (1 - o)) + 'deg)';
-        const scroll = 420 * wave(t, 5.9, 7.7) * (1 - wave(t, 8.4, 9.5));
-        policy.style.transform = 'translate(' + ((1 - push) * VW).toFixed(1) + 'px,' + (-scroll).toFixed(1) + 'px)';
-        // The finger
-        const tap = TAPS.find((x) => t < x.show[1] + 0.3) || TAPS[TAPS.length - 1];
-        const m = ease(seg(t, tap.move[0], tap.move[1]));
-        const down = t > tap.hit && t < tap.hit + 0.22;
-        finger.style.opacity = seg(t, tap.show[0], tap.show[0] + 0.3) * (1 - seg(t, tap.show[1], tap.show[1] + 0.3));
-        finger.style.transform = 'translate(' + lerp(tap.from[0], tap.at[0], m) + 'px,' + lerp(tap.from[1], tap.at[1], m) + 'px) scale(' + (down ? 0.85 : 1) + ')';
-        press.style.opacity = down ? 1 : 0;
-        press.style.transform = 'translate(' + tap.at[0] + 'px,' + tap.at[1] + 'px)';
-      }
-    };
-  };
-  scenes.viu.minH = 420;
-  scenes.viu.comp = true;
 
   // Volana: a finger drags the loan slider, rates Mariana and taps "Ver detalles"
   scenes.volana = function (stage) {
@@ -195,32 +135,19 @@
 
   function mount(img) {
     const key = (img.className.match(/project-image--([\w-]+)/) || [])[1];
-    if (!scenes[key] || img.closest('.live') || img.dataset.live) return;
+    if (!scenes[key] || img.closest('.live')) return;
     const host = img.parentElement; // .col--visual or .case-visual
-    let wrap, cam = null, stage, scene;
-
-    if (scenes[key].comp) {
-      // A composition covers the panel; the image stays underneath for reduced motion and slow networks
-      img.dataset.live = '1';
-      wrap = document.createElement('div');
-      wrap.className = 'live-comp';
-      wrap.setAttribute('aria-hidden', 'true');
-      stage = el('live-comp__canvas', wrap);
-      host.insertBefore(wrap, img.nextSibling);
-      scene = scenes[key](stage);
-    } else {
-      // The wrapper takes the image's place (and its sizing classes); the image goes inside it
-      wrap = document.createElement('div');
-      wrap.className = img.className + ' live';
-      wrap.style.aspectRatio = img.getAttribute('width') + ' / ' + img.getAttribute('height');
-      cam = el('live__cam', wrap);
-      img.replaceWith(wrap);
-      img.className = 'live__base';
-      cam.appendChild(img);
-      stage = el('live__stage', cam);
-      stage.setAttribute('aria-hidden', 'true');
-      scene = scenes[key](stage);
-    }
+    // The wrapper takes the image's place (and its sizing classes); the image goes inside it
+    const wrap = document.createElement('div');
+    wrap.className = img.className + ' live';
+    wrap.style.aspectRatio = img.getAttribute('width') + ' / ' + img.getAttribute('height');
+    const cam = el('live__cam', wrap);
+    img.replaceWith(wrap);
+    img.className = 'live__base';
+    cam.appendChild(img);
+    const stage = el('live__stage', cam);
+    stage.setAttribute('aria-hidden', 'true');
+    const scene = scenes[key](stage);
 
     // Pause button, one per panel
     let btn = host.querySelector(':scope > .live-toggle');
@@ -232,7 +159,7 @@
       host.appendChild(btn);
     }
 
-    const player = { host, wrap, cam, stage, scene: Object.assign(scene, { minH: scenes[key].minH }), btn, t: 0, last: 0, raf: 0, visible: false, hover: false, focus: false, ready: false };
+    const player = { host, wrap, cam, stage, scene, btn, t: 0, last: 0, raf: 0, visible: false, hover: false, focus: false, ready: false };
     players.add(player);
     scene.ready.then(() => { player.ready = true; wrap.classList.add('is-live'); update(player); });
 
@@ -269,13 +196,6 @@
   }
   // Draws the scene at its time, and pans where the panel crops the image so the action stays in view
   function draw(p) {
-    if (!p.cam) { // a screen scene places itself in the panel
-      const W = p.wrap.clientWidth, H = p.wrap.clientHeight;
-      const small = H < (p.scene.minH || 300); // too small to read: the static image stays
-      p.wrap.classList.toggle('is-small', small);
-      if (!small) p.scene.render(p.t, W, H);
-      return;
-    }
     const focus = p.scene.render(p.t); // x of the action, in % of the image
     const hostW = p.host.clientWidth;
     const w = p.wrap.offsetWidth;

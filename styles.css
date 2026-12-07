@@ -1082,34 +1082,3 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 }
 .live-toggle svg { width: 18px; height: 18px; }
 .live-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* VIU: the Figma screens played by live.js in one rounded screen, centered in the panel.
-   The static image stays underneath and shows whenever the loop doesn't run (reduced motion,
-   no JavaScript, before the screens load, panels too short to read). */
-.live-comp { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity var(--dur-long) var(--ease); }
-.live-comp.is-live:not(.is-small) { opacity: 1; }
-.col--visual:has(> .live-comp.is-live:not(.is-small)) > .project-image,
-.case-visual:has(> .live-comp.is-live:not(.is-small)) > .project-image { visibility: hidden; }
-.live-comp__canvas { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
-.lp-screen {
-  position: absolute; left: 0; top: 0;
-  width: 375px; height: 700px; overflow: hidden;
-  border-radius: 28px;
-  background: #fff;
-  box-shadow: 0 40px 90px rgba(30, 41, 59, .16), 0 6px 18px rgba(30, 41, 59, .08);
-}
-.lp-page { position: absolute; left: 0; top: 0; width: 375px; }
-.lp-page img { display: block; width: 375px; height: auto; max-width: none; }
-.lp-page--policy { background: #fff; box-shadow: -12px 0 30px rgba(30, 41, 59, .12); }
-.lp-slice { width: 375px; background-size: 375px auto; background-repeat: no-repeat; }
-.lp-open { height: 0; overflow: hidden; }
-.lp-plus { position: absolute; left: 316px; top: 546px; width: 25.5px; height: 1.4px; margin-top: -0.7px; background: #226394; transform-origin: 50% 50%; }
-.lp-finger {
-  position: absolute; left: -22px; top: -22px; z-index: 3;
-  width: 44px; height: 44px; border-radius: 50%;
-  background: rgba(30, 41, 59, .22);
-  border: 3px solid rgba(255, 255, 255, .9);
-  box-shadow: 0 4px 12px rgba(30, 41, 59, .25);
-  opacity: 0;
-}
-.lp-press { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%; background: rgba(30, 41, 59, .14); opacity: 0; }
