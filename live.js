@@ -2,10 +2,10 @@
    Live project images on Work
    Each project image plays a short loop of the real product, built over the image itself:
    - Order sets: regimen, dose calculator, regimen with the change (three case study screens)
-   - VIU: connecting, ready, a synced policy card (three case study screens)
+   - VIU: a phone opens the home policy from the policies home and scrolls to its coverage
    - Volana: a finger drags the loan slider, rates a member and opens the wallet details
-   Order sets and VIU glide through three screens, resting on one detail of each with a note;
-   Volana is drawn over its image. The image stays with its alt text, and is what people see
+   Order sets glides through three screens, resting on one detail of each with a note; VIU plays
+   in a phone built from the Figma screens; Volana is drawn over its image. The image stays with its alt text, and is what people see
    with reduced motion or before the loop is ready; everything added is aria-hidden.
    Loops pause on hover, on keyboard focus, off screen and with the pause button, and never
    start with prefers-reduced-motion. Where the panel crops the image, the view pans to
@@ -126,12 +126,72 @@
     { src: OS + 'calc-5.webp', w: 1440, h: 810, focus: [735, 15, 1180, 300], at: [776, 184], note: 'Adjust by percent, see the final dose' },
     { src: OS + 'calc-8.webp', w: 1440, h: 810, focus: [265, 455, 950, 625], at: [418, 600], note: 'The change stays visible in the cycle' }
   ]);
-  const VIU = 'case-studies/viu/img/';
-  scenes.viu = journey([
-    { src: VIU + 'mobile-connecting.webp', w: 750, h: 1538, phone: true, r: 40, focus: [0, 230, 750, 1060], at: [340, 920], note: 'Import, not “add”' },
-    { src: VIU + 'mobile-ready.webp', w: 750, h: 1538, phone: true, r: 40, focus: [0, 230, 750, 1460], at: [374, 1406], note: 'The next policy, one tap away' },
-    { src: VIU + 'policy-card-sync.webp', w: 1140, h: 390, clip: [29, 46, 1113, 346], r: 32, fit: 0.94, focus: [29, 46, 1113, 346], at: [1040, 94], note: 'It says when it last synced' }
-  ]);
+  // VIU: a phone with the policies home; a finger opens the home policy, scrolls to its
+  // coverage and goes back. Screens exported from Figma at 2x (375-point scale).
+  scenes.viu = function (world) {
+    const wrap = world.parentElement;
+    const VW = 375, VH = 740, BZ = 12, TOP = 44; // viewport, bezel, status bar
+    world.classList.add('lp');
+    world.innerHTML =
+      '<div class="lp-phone"><div class="lp-screen">' +
+        '<div class="lp-page lp-page--home"><img alt="" src="assets/img/live/viu-home.webp" width="375" height="1444"></div>' +
+        '<div class="lp-page lp-page--policy"><img alt="" src="assets/img/live/viu-policy.webp" width="375" height="2318"></div>' +
+        '<div class="lp-status"></div>' +
+        '<div class="lp-press"></div><div class="lp-finger"></div>' +
+      '</div></div>';
+    const q = (c) => world.querySelector(c);
+    const phone = q('.lp-phone'), home = q('.lp-page--home'), policy = q('.lp-page--policy');
+    const press = q('.lp-press'), finger = q('.lp-finger');
+    const dot = el('lj-dot', wrap);
+    const notes = ['Every policy, one place', 'Answers before the phone call', 'Limits in plain numbers']
+      .map((text) => { const n = el('cx-note', wrap, 'p'); n.innerHTML = '<i></i>' + text; return n; });
+    // [from, to, page, x, y] in screen points: when each note shows and what it points at
+    const NOTES = [[0.5, 2.3, 'home', 109, 418], [3.7, 5.6, 'policy', 60, 392], [7.7, 9.8, 'policy', 94, 729]];
+    const TAPS = { card: [190, 418], back: [48, 87 + TOP] };
+    const imgs = world.querySelectorAll('img');
+    let k = 1, ox = 0, oy = 0;
+    return {
+      duration: 14,
+      ready: Promise.all([...imgs].map((i) => i.decode().catch(() => {}))),
+      render(t, W, H) {
+        k = Math.min(H * 0.86 / (VH + 2 * BZ), W * 0.66 / (VW + 2 * BZ), 1.2);
+        ox = W * 0.4 - (VW / 2 + BZ) * k; oy = (H - (VH + 2 * BZ) * k) / 2;
+        world.style.transform = 'translate(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
+        // Push in after the tap on the card, pop back after the tap on Back
+        const push = ease(seg(t, 2.7, 3.35)) * (1 - ease(seg(t, 12.1, 12.75)));
+        home.style.transform = 'translateX(' + (-push * VW * 0.3).toFixed(1) + 'px)';
+        home.style.filter = 'brightness(' + (1 - push * 0.12) + ')';
+        policy.style.transform = 'translate(' + ((1 - push) * VW).toFixed(1) + 'px,' + (TOP - scroll(t)).toFixed(1) + 'px)';
+        // Taps
+        const tap = t < 6 ? { at: TAPS.card, show: seg(t, 1.5, 1.8) * (1 - seg(t, 2.7, 3.0)), from: [250, 640], move: [1.6, 2.25], hit: 2.4 }
+          : { at: TAPS.back, show: seg(t, 10.9, 11.2) * (1 - seg(t, 12.0, 12.3)), from: [150, 300], move: [11.0, 11.65], hit: 11.8 };
+        const m = ease(seg(t, tap.move[0], tap.move[1]));
+        const down = t > tap.hit && t < tap.hit + 0.22;
+        finger.style.opacity = tap.show;
+        finger.style.transform = 'translate(' + lerp(tap.from[0], tap.at[0], m) + 'px,' + lerp(tap.from[1], tap.at[1], m) + 'px) scale(' + (down ? 0.85 : 1) + ')';
+        press.style.opacity = down ? 1 : 0;
+        press.style.transform = 'translate(' + tap.at[0] + 'px,' + tap.at[1] + 'px)';
+        // Notes in panel coordinates
+        let shown = false;
+        NOTES.forEach(([a, b, page, x, y], i) => {
+          const o = ease(seg(t, a, a + 0.5)) * (1 - ease(seg(t, b - 0.5, b)));
+          const n = notes[i];
+          n.style.opacity = o;
+          if (!o) return;
+          const sy = page === 'home' ? y : y + TOP - scroll(t);
+          const px = ox + (BZ + x) * k, py = oy + (BZ + sy) * k;
+          const nw = n.offsetWidth;
+          const edge = ox + (VW + 2 * BZ) * k - 56; // beside the phone, just over its edge
+          n.style.transform = 'translate(' + clamp(Math.max(px + 24, edge), 12, W - nw - 12).toFixed(1) + 'px,' + (py - n.offsetHeight / 2 + (1 - o) * 6).toFixed(1) + 'px)';
+          dot.style.opacity = o; shown = true;
+          dot.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px) scale(' + (0.6 + 0.4 * o) + ')';
+        });
+        if (!shown) dot.style.opacity = 0;
+        function scroll(tt) { return 330 * ((1 - Math.cos(Math.PI * seg(tt, 5.8, 7.4))) / 2) * (1 - (1 - Math.cos(Math.PI * seg(tt, 10.0, 11.0))) / 2); }
+      }
+    };
+  };
+  scenes.viu.minH = 420;
   scenes['order-sets'].comp = true;
   scenes.viu.comp = true;
 
@@ -256,7 +316,7 @@
       host.appendChild(btn);
     }
 
-    const player = { host, wrap, cam, stage, scene, btn, t: 0, last: 0, raf: 0, visible: false, hover: false, focus: false, ready: false };
+    const player = { host, wrap, cam, stage, scene: Object.assign(scene, { minH: scenes[key].minH }), btn, t: 0, last: 0, raf: 0, visible: false, hover: false, focus: false, ready: false };
     players.add(player);
     scene.ready.then(() => { player.ready = true; wrap.classList.add('is-live'); update(player); });
 
@@ -295,7 +355,7 @@
   function draw(p) {
     if (!p.cam) { // journey: the scene places its own camera in the panel
       const W = p.wrap.clientWidth, H = p.wrap.clientHeight;
-      const small = H < 300; // phones: too small to read, the static image stays
+      const small = H < (p.scene.minH || 300); // too small to read: the static image stays
       p.wrap.classList.toggle('is-small', small);
       if (!small) p.scene.render(p.t, W, H);
       return;
