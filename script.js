@@ -11,6 +11,7 @@
       num: '01', name: 'Order sets', client: 'Oracle', tag: 'Healthcare',
       title: 'How Dr. Reyes planned a chemo cycle without decoding it',
       description: 'Designing oncology regimens and the day of treatment for a new EHR, inside a build that was already under way.',
+      impact: 'In release, and the base another team built on',
       // Stretched link: the only interactive element in the project copy (see .cta--stretched in styles.css)
       cta: '<a class="cta cta--stretched" href="case-studies/order-sets/" data-umami-event="See case study" data-umami-event-project="order-sets">See case study ' + chevron + '</a>',
       bg: '#DCC3D2',
@@ -21,6 +22,7 @@
       num: '02', name: 'Insurance profile', client: 'VIU by HUB', tag: 'Insurance',
       title: 'How Frankie found clarity, and a better way to renew',
       description: 'Designing VIU’s account space, where every policy lives in one place and HUB can help before each renewal.',
+      impact: '80% of HUB clients moved over · 20% fewer support requests',
       cta: '<a class="cta cta--stretched" href="case-studies/viu/" data-umami-event="See case study" data-umami-event-project="viu">See case study ' + chevron + '</a>',
       bg: '#F8F5EC',
       image: 'assets/img/viu.webp', width: 1986, height: 1614,
@@ -30,6 +32,7 @@
       num: '03', name: 'Cash loans app', client: 'Volana', tag: 'Fintech',
       title: 'How Julieta stopped carrying her circle’s cash across town',
       description: 'Designing an app so people who lived on cash could sign up, track and pay their loans without a trip to the branch.',
+      impact: 'Sign-up and payments without a trip to the branch',
       cta: '<a class="cta cta--stretched" href="case-studies/volana/" data-umami-event="See case study" data-umami-event-project="volana">See case study ' + chevron + '</a>',
       bg: '#DDE0FC',
       image: 'assets/img/volana.webp', width: 1920, height: 1232,
@@ -45,6 +48,15 @@
       alt: 'AI assistant panel inside an EHR suggesting a lisinopril order ready for review, with relevant chart context.'
     }
   };
+
+  // One line of impact per project, above the CTA (empty for the project under NDA)
+  function impactHtml(text) {
+    return text ? '<p class="project-impact"><span class="visually-hidden">Impact: </span>' + text + '</p>' : '';
+  }
+  function setImpact(el, text) {
+    el.innerHTML = text ? '<span class="visually-hidden">Impact: </span>' + text : '';
+    el.hidden = !text;
+  }
 
   // Preload project images so switching feels instant
   Object.values(projects).forEach(function (p) { const i = new Image(); i.src = p.image; });
@@ -70,6 +82,7 @@
         '<p class="project-tag">' + p.tag + '</p>' +
         '<h2 class="display">' + p.title + '</h2>' +
         '<p class="lede">' + p.description + '</p>' +
+        impactHtml(p.impact) +
         '<p class="project-cta">' + p.cta + '</p>' +
       '</div>';
     article.querySelector('img').alt = p.alt;
@@ -115,6 +128,7 @@
   const tagEl = panel.querySelector('[data-field="tag"]');
   const titleEl = panel.querySelector('[data-field="title"]');
   const descEl = panel.querySelector('[data-field="description"]');
+  const impactEl = panel.querySelector('[data-field="impact"]');
   const ctaEl = panel.querySelector('[data-field="cta"]');
   const visual = document.querySelector('[data-field="visual"]');
   let switchTimer;
@@ -140,6 +154,7 @@
       tagEl.textContent = p.tag;
       titleEl.innerHTML = p.title;
       descEl.textContent = p.description;
+      setImpact(impactEl, p.impact);
       ctaEl.innerHTML = p.cta;
       const img = document.createElement('img');
       img.className = 'project-image project-image--' + key;
@@ -210,6 +225,7 @@
       probe.querySelector('[data-field="tag"]').textContent = p.tag;
       probe.querySelector('[data-field="title"]').innerHTML = p.title;
       probe.querySelector('[data-field="description"]').textContent = p.description;
+      setImpact(probe.querySelector('[data-field="impact"]'), p.impact);
       probe.querySelector('[data-field="cta"]').innerHTML = p.cta;
       tallest = Math.max(tallest, probe.getBoundingClientRect().height);
     });
@@ -274,7 +290,11 @@
   const t = descLast + beat;
   const tags = intro.querySelectorAll('.intro-tag');
   tags.forEach((tag, i) => at(tag, t + i * 280));
-  const storyEnd = t + (tags.length - 1) * 280 + 500 + 1400; // last tag in, then a short hold
+  // Then the companies, one by one, a little after the last sector
+  const steps = intro.querySelectorAll('.intro-step');
+  const c = t + (tags.length - 1) * 280 + 700;
+  steps.forEach((step, i) => at(step, c + i * 220));
+  const storyEnd = c + (steps.length - 1) * 220 + 500 + 1500; // last name in, then a short hold
   intro.classList.add('is-ready');
 
   let done = false;
