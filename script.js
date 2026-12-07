@@ -309,10 +309,15 @@
     if (fast) intro.classList.add('is-fast');
     intro.classList.add('is-leaving');
     root.classList.add('intro-reveal');
+    let ended = false;
     const end = () => {
+      if (ended) return;
+      ended = true;
       root.classList.remove('has-intro');
       intro.remove();
-      setTimeout(() => root.classList.remove('intro-reveal'), 1400);
+      // Keep the reveal until the view changes: removing it while Work is on screen would
+      // restart the view's own fade-in and look like a reload.
+      window.addEventListener('hashchange', () => root.classList.remove('intro-reveal'), { once: true });
     };
     intro.addEventListener('transitionend', (e) => { if (e.target === intro) end(); }, { once: true });
     setTimeout(end, 1000); // in case transitionend never fires
