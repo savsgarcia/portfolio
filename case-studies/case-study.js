@@ -391,3 +391,13 @@
   window.addEventListener('resize', onScroll);
   update();
 })();
+
+/* ---------- Back to work: Work opens on this project (script.js reads from-case) ---------- */
+(function () {
+  'use strict';
+  const caseKey = (location.pathname.match(/\/case-studies\/([^/]+)\//) || [])[1];
+  if (!caseKey) return;
+  document.querySelectorAll('.cs-back').forEach((a) => a.addEventListener('click', () => {
+    try { sessionStorage.setItem('from-case', caseKey); } catch (e) {}
+  }));
+})();

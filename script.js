@@ -119,7 +119,7 @@
   const visual = document.querySelector('[data-field="visual"]');
   let switchTimer;
 
-  function selectProject(tab, moveFocus) {
+  function selectProject(tab, moveFocus, instant) {
     const key = tab.dataset.project;
     const p = projects[key];
     if (!p || tab.getAttribute('aria-selected') === 'true') return;
@@ -133,23 +133,28 @@
     if (moveFocus) tab.focus();
 
     clearTimeout(switchTimer);
-    workView.classList.add('is-switching');
     visual.style.setProperty('--panel-bg', p.bg);
+    if (instant) { renderProject(key, p); return; }
+    workView.classList.add('is-switching');
 
     switchTimer = setTimeout(function () {
-      tagEl.textContent = p.tag;
-      titleEl.innerHTML = p.title;
-      descEl.textContent = p.description;
-      ctaEl.innerHTML = p.cta;
-      const img = document.createElement('img');
-      img.className = 'project-image project-image--' + key;
-      img.src = p.image;
-      img.width = p.width;
-      img.height = p.height;
-      img.alt = p.alt;
-      visual.replaceChildren(img);
+      renderProject(key, p);
       requestAnimationFrame(function () { workView.classList.remove('is-switching'); });
     }, 180);
+  }
+
+  function renderProject(key, p) {
+    tagEl.textContent = p.tag;
+    titleEl.innerHTML = p.title;
+    descEl.textContent = p.description;
+    ctaEl.innerHTML = p.cta;
+    const img = document.createElement('img');
+    img.className = 'project-image project-image--' + key;
+    img.src = p.image;
+    img.width = p.width;
+    img.height = p.height;
+    img.alt = p.alt;
+    visual.replaceChildren(img);
   }
 
   tabs.forEach(function (tab, i) {
@@ -163,6 +168,19 @@
       if (next) { e.preventDefault(); selectProject(next, true); }
     });
   });
+
+  /* ---------- Back from a case study: show the project you were reading ---------- */
+
+  let cameFrom = null;
+  try { cameFrom = sessionStorage.getItem('from-case'); sessionStorage.removeItem('from-case'); } catch (e) {}
+  if (cameFrom && projects[cameFrom]) {
+    const tab = tabs.find(function (t) { return t.dataset.project === cameFrom; });
+    if (tab) selectProject(tab, false, true);
+    if (!visual.offsetParent) {
+      const card = stack.querySelector('.project-image--' + cameFrom);
+      if (card) card.closest('.case').scrollIntoView({ block: 'center' });
+    }
+  }
 
   /* ---------- Mobile menu ---------- */
 
@@ -225,4 +243,94 @@
   sizeCopy();
 
   showView(false);
+})();
+
+/* ---------- Intro (first visit of the session to Work; see .intro in styles.css) ---------- */
+(function () {
+  'use strict';
+  const root = document.documentElement;
+  const intro = document.querySelector('.intro');
+  if (!intro || !root.classList.contains('has-intro')) return;
+
+  try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
+
+  // The story, in order: the greeting, a pause, the description word by word, "clarity" in green,
+  // then where. Times in ms from the start.
+  const ms = (n) => n;
+  const wrapWords = (el) => {
+    const words = [];
+    const walk = (node) => {
+      Array.from(node.childNodes).forEach((child) => {
+        if (child.nodeType === 1) { walk(child); return; }
+        if (child.nodeType !== 3) return;
+        const frag = document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          const w = document.createElement('span');
+          w.className = 'intro-w';
+          w.textContent = part;
+          words.push(w);
+          frag.appendChild(w);
+        });
+        child.replaceWith(frag);
+      });
+    };
+    walk(el);
+    return words;
+  };
+  const at = (el, t) => el.style.setProperty('--d', ms(t) + 'ms');
+
+  // The pause after the greeting is the beat of the story: the closing line comes the same
+  // time after the description.
+  const beat = 1100;
+  wrapWords(intro.querySelector('.intro-hi')).forEach((w, i) => at(w, i * 140));
+  const desc = wrapWords(intro.querySelector('.intro-text'));
+  desc.forEach((w, i) => at(w, beat + i * 90));
+  const descLast = beat + (desc.length - 1) * 90;
+  intro.style.setProperty('--key-delay', ms(descLast + 400) + 'ms'); // "clarity" turns green
+  const t = descLast + beat;
+  // Then where: the closing line, word by word, the same beat after the description
+  const path = wrapWords(intro.querySelector('.intro-path'));
+  let c = t;
+  path.forEach((w) => { at(w, c); c += /\.$/.test(w.textContent) ? 500 : 70; }); // a breath after each sentence
+  const storyEnd = c + 700 + 1600; // last word in, then a short hold
+  intro.classList.add('is-ready');
+
+  let done = false;
+  let timer;
+  const finish = (fast) => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    events.forEach((e) => window.removeEventListener(e, skip, true));
+    if (fast) intro.classList.add('is-fast');
+    intro.classList.add('is-leaving');
+    root.classList.add('intro-reveal');
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      root.classList.remove('has-intro');
+      intro.remove();
+      // Keep the reveal until the view changes: removing it while Work is on screen would
+      // restart the view's own fade-in and look like a reload.
+      window.addEventListener('hashchange', () => root.classList.remove('intro-reveal'), { once: true });
+    };
+    intro.addEventListener('transitionend', (e) => { if (e.target === intro) end(); }, { once: true });
+    setTimeout(end, 1000); // in case transitionend never fires
+  };
+  const skip = () => finish(true);
+  const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+  events.forEach((e) => window.addEventListener(e, skip, { capture: true, passive: true }));
+
+  const start = () => {
+    if (done) return;
+    requestAnimationFrame(() => {
+      intro.classList.add('is-playing');
+      timer = setTimeout(() => finish(false), ms(storyEnd));
+    });
+  };
+  // Wait for Fraunces (at most 600ms) so the words don't change font mid-animation
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 600))]).then(start);
 })();
