@@ -263,14 +263,15 @@
   };
   const at = (el, t) => el.style.setProperty('--d', ms(t) + 'ms');
 
-  let t = 0;
-  wrapWords(intro.querySelector('.intro-hi')).forEach((w, i) => at(w, t + i * 140));
-  t = 1100; // the greeting stays alone for a moment
+  // The pause after the greeting is the beat of the story: the sectors come the same time
+  // after the description.
+  const beat = 1100;
+  wrapWords(intro.querySelector('.intro-hi')).forEach((w, i) => at(w, i * 140));
   const desc = wrapWords(intro.querySelector('.intro-text'));
-  desc.forEach((w, i) => at(w, t + i * 90));
-  t += desc.length * 90 + 400;
-  intro.style.setProperty('--key-delay', ms(t) + 'ms');
-  t += 1100; // "clarity" comes into focus, then its underline
+  desc.forEach((w, i) => at(w, beat + i * 90));
+  const descLast = beat + (desc.length - 1) * 90;
+  intro.style.setProperty('--key-delay', ms(descLast + 400) + 'ms'); // "clarity" turns green, then its underline
+  const t = descLast + beat;
   const tags = intro.querySelectorAll('.intro-tag');
   tags.forEach((tag, i) => at(tag, t + i * 280));
   const storyEnd = t + (tags.length - 1) * 280 + 500 + 1400; // last tag in, then a short hold

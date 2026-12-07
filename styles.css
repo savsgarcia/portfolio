@@ -951,17 +951,15 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   text-wrap: balance;
   max-width: 13em;
 }
-/* "clarity" arrives out of focus in the text color, then comes into focus and turns green */
+/* "clarity" arrives in the text color, then turns green once the sentence is written */
 .intro-key {
   font-style: normal;
   color: var(--ink-strong);
   position: relative;
   white-space: nowrap;
-  display: inline-block;
-  filter: blur(0.06em);
-  transition: filter 800ms var(--ease), color 800ms var(--ease);
+  transition: color 800ms var(--ease);
 }
-.intro.is-playing .intro-key { filter: none; color: var(--accent); transition-delay: var(--key-delay, 3s); }
+.intro.is-playing .intro-key { color: var(--accent); transition-delay: var(--key-delay, 3s); }
 .intro-key::after {
   content: "";
   position: absolute;
