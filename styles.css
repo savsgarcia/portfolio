@@ -960,17 +960,6 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   transition: color 800ms var(--ease);
 }
 .intro.is-playing .intro-key { color: var(--accent); transition-delay: var(--key-delay, 3s); }
-.intro-key::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: 0.02em;
-  height: max(2px, 0.04em);
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 600ms var(--ease);
-}
-.intro.is-playing .intro-key::after { transform: scaleX(1); transition-delay: calc(var(--key-delay, 3s) + 400ms); }
 
 .intro-tags {
   display: flex;
@@ -982,26 +971,24 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 }
 .intro-tag { margin: 0; font-size: 14px; line-height: 24px; padding: 4px 14px; }
 
-/* Companies: a quiet line under the sectors, names in the text color after a muted label */
-.intro-clients {
-  margin-top: 28px;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  line-height: 24px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-strong);
+/* Where: a closing line in the greeting's voice, written word by word like the description */
+.intro-path {
+  margin-top: 32px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(22px, min(2.2vw, 3.6vh), 36px);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  max-width: 30em;
+  text-wrap: balance;
 }
-.intro-clients .intro-step:not(:last-child)::after { content: " ·"; color: var(--muted); }
-.intro-clients-label { color: var(--muted); margin-right: 0.5em; }
-.intro-clients-label.intro-step::after { content: none !important; }
 
 /* Words and tags are timed by script.js (--d); until it runs the text stays hidden so it never flashes */
 .intro-inner { opacity: 0; }
 .intro.is-ready .intro-inner { opacity: 1; }
 .intro-w,
-.intro-tag,
-.intro-step {
+.intro-tag {
   display: inline-block;
   opacity: 0;
   transform: translateY(0.35em);
@@ -1010,8 +997,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 }
 .intro-tag { transform: translateY(12px); }
 .intro.is-playing .intro-w,
-.intro.is-playing .intro-tag,
-.intro.is-playing .intro-step { opacity: 1; transform: none; }
+.intro.is-playing .intro-tag { opacity: 1; transform: none; }
 
 .intro.is-leaving {
   transform: translateY(-100%);
@@ -1033,5 +1019,5 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .has-intro .intro { padding: 24px; }
   .intro-tags { margin-top: 28px; }
   .intro-tag { font-size: 12px; line-height: 20px; padding: 2px 10px; }
-  .intro-clients { font-size: 12px; line-height: 20px; margin-top: 20px; }
+  .intro-path { margin-top: 24px; }
 }

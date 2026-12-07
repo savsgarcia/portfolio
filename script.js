@@ -236,8 +236,8 @@
 
   try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
 
-  // The story, in order: the greeting, a pause, the description word by word, the underline
-  // on "clarity", then each sector. Times in ms from the start.
+  // The story, in order: the greeting, a pause, the description word by word, "clarity" in green,
+  // then each sector, then where. Times in ms from the start.
   const ms = (n) => n;
   const wrapWords = (el) => {
     const words = [];
@@ -270,15 +270,15 @@
   const desc = wrapWords(intro.querySelector('.intro-text'));
   desc.forEach((w, i) => at(w, beat + i * 90));
   const descLast = beat + (desc.length - 1) * 90;
-  intro.style.setProperty('--key-delay', ms(descLast + 400) + 'ms'); // "clarity" turns green, then its underline
+  intro.style.setProperty('--key-delay', ms(descLast + 400) + 'ms'); // "clarity" turns green
   const t = descLast + beat;
   const tags = intro.querySelectorAll('.intro-tag');
   tags.forEach((tag, i) => at(tag, t + i * 280));
-  // Then the companies, one by one, a little after the last sector
-  const steps = intro.querySelectorAll('.intro-step');
+  // Then where: the closing line, word by word, a little after the last sector
+  const path = wrapWords(intro.querySelector('.intro-path'));
   const c = t + (tags.length - 1) * 280 + 700;
-  steps.forEach((step, i) => at(step, c + i * 220));
-  const storyEnd = c + (steps.length - 1) * 220 + 500 + 1500; // last name in, then a short hold
+  path.forEach((w, i) => at(w, c + i * 70));
+  const storyEnd = c + (path.length - 1) * 70 + 700 + 1600; // last word in, then a short hold
   intro.classList.add('is-ready');
 
   let done = false;
