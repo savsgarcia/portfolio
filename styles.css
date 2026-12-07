@@ -951,7 +951,17 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   text-wrap: balance;
   max-width: 13em;
 }
-.intro-key { font-style: normal; color: var(--accent); position: relative; white-space: nowrap; }
+/* "clarity" arrives out of focus in the text color, then comes into focus and turns green */
+.intro-key {
+  font-style: normal;
+  color: var(--ink-strong);
+  position: relative;
+  white-space: nowrap;
+  display: inline-block;
+  filter: blur(0.06em);
+  transition: filter 800ms var(--ease), color 800ms var(--ease);
+}
+.intro.is-playing .intro-key { filter: none; color: var(--accent); transition-delay: var(--key-delay, 3s); }
 .intro-key::after {
   content: "";
   position: absolute;
@@ -962,7 +972,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   transform-origin: left;
   transition: transform 600ms var(--ease);
 }
-.intro.is-playing .intro-key::after { transform: scaleX(1); transition-delay: var(--key-delay, 3s); }
+.intro.is-playing .intro-key::after { transform: scaleX(1); transition-delay: calc(var(--key-delay, 3s) + 400ms); }
 
 .intro-tags {
   display: flex;

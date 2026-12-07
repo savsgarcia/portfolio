@@ -265,12 +265,12 @@
 
   let t = 0;
   wrapWords(intro.querySelector('.intro-hi')).forEach((w, i) => at(w, t + i * 140));
-  t = 1800; // the greeting stays alone for a moment
+  t = 1100; // the greeting stays alone for a moment
   const desc = wrapWords(intro.querySelector('.intro-text'));
   desc.forEach((w, i) => at(w, t + i * 90));
   t += desc.length * 90 + 400;
   intro.style.setProperty('--key-delay', ms(t) + 'ms');
-  t += 700;
+  t += 1100; // "clarity" comes into focus, then its underline
   const tags = intro.querySelectorAll('.intro-tag');
   tags.forEach((tag, i) => at(tag, t + i * 280));
   const storyEnd = t + (tags.length - 1) * 280 + 500 + 1400; // last tag in, then a short hold
