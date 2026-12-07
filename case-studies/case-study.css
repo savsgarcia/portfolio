@@ -794,6 +794,8 @@
 /* Opening a case study: the page rises in from below. Fill mode "backwards" leaves no transform
    once it ends, so fixed and sticky elements inside work as usual. Near-instant with reduced motion. */
 .cs-main { animation: cs-page-in 700ms var(--ease) backwards; }
+/* Arriving through the view transition, the hero flies in instead (styles.css) */
+.vt-arrived .cs-main { animation: none; }
 @keyframes cs-page-in { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
 
 /* Blocks settle in as they enter the screen (case-study.js adds .cs-reveal only without reduced motion) */

@@ -25,6 +25,8 @@
   <link rel="stylesheet" href="volana.css">
   <!-- Umami analytics: no cookies, no personal data. Only counts visits on the live site. -->
   <script defer src="https://cloud.umami.is/script.js" data-website-id="722e1d46-c88f-4b3c-b9a3-a9562d51b813" data-domains="saulgarcia.design,savsgarcia.github.io"></script>
+  <!-- Hold the first paint until the scripts at the end of <body> have run (they set up the page transition) -->
+  <link rel="expect" href="#vt-ready" blocking="render">
 </head>
 <body class="cs cs--volana">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -430,5 +432,6 @@
 
   <script src="../case-study.js"></script>
   <script src="volana.js"></script>
+  <span id="vt-ready" hidden></span>
 </body>
 </html>

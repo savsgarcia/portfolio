@@ -391,3 +391,41 @@
   window.addEventListener('resize', onScroll);
   update();
 })();
+
+/* ---------- Opening and leaving a case study (cross-document view transition) ----------
+   Work's image panel grows into this hero (styles.css). From here, Next case study grows its
+   preview into the next hero, and Back grows this hero into the project's panel on Work. */
+(function () {
+  'use strict';
+  const hero = document.querySelector('.cs-hero img');
+  const caseKey = (location.pathname.match(/\/case-studies\/([^/]+)\//) || [])[1];
+  if (!hero || !caseKey) return;
+
+  const name = (el, vt) => {
+    el.style.viewTransitionName = 'project';
+    vt.finished.finally(() => { el.style.viewTransitionName = ''; });
+  };
+
+  // Arriving: the hero is the morph target, and the page skips its own rise-in
+  window.addEventListener('pagereveal', (e) => {
+    if (!e.viewTransition) return;
+    document.documentElement.classList.add('vt-arrived');
+    name(hero, e.viewTransition);
+  });
+
+  window.addEventListener('pageswap', (e) => {
+    const url = e.activation && e.activation.entry && e.activation.entry.url;
+    const to = url ? new URL(url) : null;
+    if (!to || to.origin !== location.origin) return;
+    const next = to.pathname.match(/\/case-studies\/([^/]+)\/$/);
+    if (next) {
+      // To another case study: the Next card's preview grows into its hero
+      const media = document.querySelector('.cs-next__case[href*="/' + next[1] + '/"] .cs-next__media');
+      if (e.viewTransition && media) name(media, e.viewTransition);
+      return;
+    }
+    // Back to Work: Work shows this project again and grows the hero back into its panel
+    try { sessionStorage.setItem('vt-from', caseKey); } catch (err) {}
+    if (e.viewTransition) name(hero, e.viewTransition);
+  });
+})();

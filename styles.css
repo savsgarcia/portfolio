@@ -592,7 +592,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .menu-open .menu-toggle .icon-close { display: block; }
 
   .brand--compact { align-items: flex-start; align-self: center; text-align: left; }
-  .brand--compact .brand-name { font-size: 20px; line-height: 20px; }
+  .brand--compact .brand-name { font-size: 22.3px; line-height: 22px; } /* as wide as "Product designer" below */
   .brand--compact .brand-role { font-size: 13px; }
 
   .layout {
@@ -1021,3 +1021,25 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .intro-tag { font-size: 12px; line-height: 20px; padding: 2px 10px; }
   .intro-path { margin-top: 24px; }
 }
+
+/* ---------- Opening a case study ----------
+   Cross-document view transition between Work and the case studies (this file is loaded by
+   both). The element named "project" (Work's image panel, a case study's hero, or the Next
+   card's preview) moves and resizes into its counterpart while the rest of the page crossfades.
+   Names are set only for the navigation that uses them (script.js, case-study.js). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-group(project) {
+  animation-duration: 750ms;
+  animation-timing-function: cubic-bezier(.65, 0, .2, 1);
+}
+::view-transition-old(project),
+::view-transition-new(project) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  animation-duration: 450ms;
+}
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 400ms; }
