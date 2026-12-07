@@ -236,32 +236,44 @@
 
   try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
 
-  // Wrap each word so it can rise in on its own (the key word keeps its <em>)
-  const text = intro.querySelector('.intro-text');
-  let i = 0;
-  const wrap = (node) => {
-    Array.from(node.childNodes).forEach((child) => {
-      if (child.nodeType === 3) {
+  // The story, in order: the greeting, a pause, the description word by word, the underline
+  // on "clarity", then each sector. Times in ms from the start.
+  const ms = (n) => n;
+  const wrapWords = (el) => {
+    const words = [];
+    const walk = (node) => {
+      Array.from(node.childNodes).forEach((child) => {
+        if (child.nodeType === 1) { walk(child); return; }
+        if (child.nodeType !== 3) return;
         const frag = document.createDocumentFragment();
         child.textContent.split(/(\s+)/).forEach((part) => {
           if (!part) return;
           if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
           const w = document.createElement('span');
           w.className = 'intro-w';
-          w.style.setProperty('--i', i++);
           w.textContent = part;
+          words.push(w);
           frag.appendChild(w);
         });
         child.replaceWith(frag);
-      } else if (child.nodeType === 1) {
-        wrap(child);
-      }
-    });
+      });
+    };
+    walk(el);
+    return words;
   };
-  wrap(text);
-  const wordsEnd = i * 70 + 600;
-  intro.style.setProperty('--key-delay', wordsEnd - 200 + 'ms');
-  intro.style.setProperty('--meta-delay', wordsEnd + 'ms');
+  const at = (el, t) => el.style.setProperty('--d', ms(t) + 'ms');
+
+  let t = 0;
+  wrapWords(intro.querySelector('.intro-hi')).forEach((w, i) => at(w, t + i * 140));
+  t = 1800; // the greeting stays alone for a moment
+  const desc = wrapWords(intro.querySelector('.intro-text'));
+  desc.forEach((w, i) => at(w, t + i * 90));
+  t += desc.length * 90 + 400;
+  intro.style.setProperty('--key-delay', ms(t) + 'ms');
+  t += 700;
+  const tags = intro.querySelectorAll('.intro-tag');
+  tags.forEach((tag, i) => at(tag, t + i * 280));
+  const storyEnd = t + (tags.length - 1) * 280 + 500 + 1400; // last tag in, then a short hold
   intro.classList.add('is-ready');
 
   let done = false;
@@ -290,8 +302,7 @@
     if (done) return;
     requestAnimationFrame(() => {
       intro.classList.add('is-playing');
-      // Words + underline + a short hold, then the page
-      timer = setTimeout(() => finish(false), wordsEnd + 1100);
+      timer = setTimeout(() => finish(false), ms(storyEnd));
     });
   };
   // Wait for Fraunces (at most 600ms) so the words don't change font mid-animation
