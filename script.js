@@ -169,38 +169,10 @@
     });
   });
 
-  /* ---------- Opening a case study (cross-document view transition, see styles.css) ----------
-     The project's image panel grows into the case study's hero, and back. Each page names the
-     element that morphs ("project") only for that navigation. Without support, or with reduced
-     motion, pages simply load. */
+  /* ---------- Back from a case study: show the project you were reading ---------- */
 
-  // The visible image panel of a project: the desktop panel when it shows that project,
-  // otherwise its stacked card if it is on screen.
-  function projectVisual(key) {
-    if (visual.offsetParent && document.querySelector('.project-tab[aria-selected="true"]').dataset.project === key) return visual;
-    const img = stack.querySelector('.project-image--' + key);
-    const box = img && img.closest('.case-visual');
-    if (!box || !box.offsetParent) return null;
-    const r = box.getBoundingClientRect();
-    return r.bottom > 0 && r.top < window.innerHeight ? box : null;
-  }
-
-  function nameFor(el, vt) {
-    el.style.viewTransitionName = 'project';
-    vt.finished.finally(function () { el.style.viewTransitionName = ''; });
-  }
-
-  // Leaving Work for a case study
-  window.addEventListener('pageswap', function (e) {
-    const url = e.viewTransition && e.activation && e.activation.entry && e.activation.entry.url;
-    const m = url && new URL(url).pathname.match(/\/case-studies\/([^/]+)\/$/);
-    const el = m && projectVisual(m[1]);
-    if (el) nameFor(el, e.viewTransition);
-  });
-
-  // Coming back from a case study: show the project you were reading, and grow its hero back into it
   let cameFrom = null;
-  try { cameFrom = sessionStorage.getItem('vt-from'); sessionStorage.removeItem('vt-from'); } catch (e) {}
+  try { cameFrom = sessionStorage.getItem('from-case'); sessionStorage.removeItem('from-case'); } catch (e) {}
   if (cameFrom && projects[cameFrom]) {
     const tab = tabs.find(function (t) { return t.dataset.project === cameFrom; });
     if (tab) selectProject(tab, false, true);
@@ -209,10 +181,6 @@
       if (card) card.closest('.case').scrollIntoView({ block: 'center' });
     }
   }
-  window.addEventListener('pagereveal', function (e) {
-    const el = e.viewTransition && cameFrom && projectVisual(cameFrom);
-    if (el) nameFor(el, e.viewTransition);
-  });
 
   /* ---------- Mobile menu ---------- */
 

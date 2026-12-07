@@ -1022,28 +1022,6 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .intro-path { margin-top: 24px; }
 }
 
-/* ---------- Opening a case study ----------
-   Cross-document view transition between Work and the case studies (this file is loaded by
-   both). The element named "project" (Work's image panel, a case study's hero, or the Next
-   card's preview) moves and resizes into its counterpart while the rest of the page crossfades.
-   Names are set only for the navigation that uses them (script.js, case-study.js). */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-}
-::view-transition-group(project) {
-  animation-duration: 750ms;
-  animation-timing-function: cubic-bezier(.65, 0, .2, 1);
-}
-::view-transition-old(project),
-::view-transition-new(project) {
-  height: 100%;
-  object-fit: cover;
-  object-position: top left;
-  animation-duration: 450ms;
-}
-::view-transition-old(root),
-::view-transition-new(root) { animation-duration: 400ms; }
-
 /* ---------- Live project images (live.js) ----------
    The image keeps its place and sizing classes on .live; the loop is drawn over it in % of
    the image, so it lines up at every size. */
