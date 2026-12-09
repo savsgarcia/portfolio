@@ -20,7 +20,6 @@
   --muted: #767572;
   --faint: #767572;
   --divider: #94A3B8;
-  --num-idle: #93918A; /* lightest warm grey that still meets 3:1 for large text */
   --stone: #737565;
   --accent: #548439;
   --dot-idle: #D9D9D9;
@@ -281,12 +280,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .view--work .col--text { grid-column: 1; grid-row: 2; padding: 48px 40px 40px; }
   .view--work .col--visual { grid-column: 2; grid-row: 1 / -1; }
   /* One row of tabs: each column takes its title's width, and long titles wrap when the row is tight */
-  .view--work .projects { display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: start; align-items: stretch; gap: 8px 32px; }
-  .view--work .project-tab { padding-top: 0; }
+  /* Tabs in two rows of two while the column is narrow, one row once all four fit */
+  .view--work .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 12px; max-width: 640px; }
   .view--work .project-tab-title { white-space: normal; }
   .view--work .project-copy { max-width: none; }
   .project-copy .display { font-size: clamp(40px, 3.75vw, 60px); line-height: 1.04; text-wrap: balance; }
   .project-copy .lede { max-width: 580px; }
+}
+@media (min-width: 2320px) {
+  .view--work .projects { grid-template-columns: repeat(4, auto); justify-content: start; max-width: none; }
 }
 /* Desktop (1100px and up): one fluid scale instead of a jump at 1600px. The title grows with the
    window's width and is held back by its height, so it reaches the design's 96px only on large
@@ -304,39 +306,70 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   gap: 8px;
 }
 
+/* Project tabs: glass cards. The selected one turns more opaque and lights up along its top
+   with the project's color, the same fading line that opens its case study (--cs-accent-line). */
 .project-tab {
+  --tab-accent: var(--accent);
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 24px 0 6px;
-  border-bottom: 2px solid transparent;
+  padding: 14px 20px 16px;
+  border: 1px solid rgba(30, 41, 59, .08);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(30, 41, 59, .04);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  overflow: hidden;
   text-align: left;
   color: var(--muted);
-  transition: color var(--dur-short) var(--ease), border-color var(--dur-medium) var(--ease);
+  transition: color var(--dur-short) var(--ease), background-color var(--dur-medium) var(--ease),
+    border-color var(--dur-medium) var(--ease), box-shadow var(--dur-medium) var(--ease);
 }
-.project-tab-num {
-  margin-bottom: 8px;
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: 24px;
-  line-height: 20px;
-  font-variation-settings: "opsz" 24;
-  color: var(--num-idle);
-  transition: color var(--dur-short) var(--ease);
+.project-tab[data-project="order-sets"] { --tab-accent: #C49AB4; }
+.project-tab[data-project="viu"] { --tab-accent: #E4DF4F; }
+.project-tab[data-project="volana"] { --tab-accent: #6C78FF; }
+.project-tab[data-project="order-entry"] { --tab-accent: #8DC0A2; }
+/* The light: a line fading in and out across the top, and a soft glow under it */
+.project-tab::before,
+.project-tab::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-medium) var(--ease);
 }
-.project-tab[aria-selected="true"] .project-tab-num { color: var(--ink); }
+.project-tab::before {
+  top: 0; left: 8%; right: 8%;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--tab-accent) 50%, transparent);
+}
+.project-tab::after {
+  inset: 0;
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, color-mix(in srgb, var(--tab-accent) 28%, transparent), transparent 70%);
+}
+.project-tab > span { position: relative; z-index: 1; }
 .project-tab-title {
   font-family: var(--font-sans);
-  font-weight: 300;
-  font-size: 14px;
+  font-weight: 400;
+  font-size: 15px;
   line-height: 22px;
 }
 .project-tab-client { font-size: 14px; font-weight: 300; line-height: 22px; }
-.project-tab:hover { color: var(--ink); }
-.project-tab[aria-selected="true"] {
+.project-tab:hover {
   color: var(--ink);
-  border-bottom-color: var(--accent);
+  background: rgba(255, 255, 255, .7);
 }
+.project-tab[aria-selected="true"] {
+  color: var(--ink-strong);
+  background: rgba(255, 255, 255, .9);
+  border-color: color-mix(in srgb, var(--tab-accent) 40%, rgba(30, 41, 59, .08));
+  box-shadow: inset 0 1px 0 #fff, 0 10px 28px -10px color-mix(in srgb, var(--tab-accent) 60%, transparent);
+}
+.project-tab[aria-selected="true"]::before,
+.project-tab[aria-selected="true"]::after { opacity: 1; }
+.project-tab[aria-selected="true"] .project-tab-title { font-weight: 500; }
 
 .col--text { padding: calc(var(--top) - 7px) 40px 40px; }
 
@@ -654,7 +687,6 @@ a.cta:focus-visible svg { transform: translateX(4px); }
     padding: 0 var(--gutter);
     width: max-content;
   }
-  .project-tab { padding-top: 8px; }
   .project-tab-title { white-space: nowrap; }
   .project-tab-client { font-size: 14px; }
 
@@ -757,7 +789,6 @@ a.cta:focus-visible svg { transform: translateX(4px); }
     column-gap: 8px;
     padding: 0 var(--gutter) 24px;
   }
-  .case-eyebrow .project-tab-num { margin: 0; color: var(--ink); font-size: 16px; line-height: 24px; font-weight: 300; }
   .case-name { font-size: 16px; line-height: 24px; font-weight: 300; }
   .case-client { font-size: 16px; line-height: 24px; font-weight: 300; color: var(--muted); }
   .case-name::before,
@@ -859,11 +890,10 @@ a.cta:focus-visible svg { transform: translateX(4px); }
     grid-auto-columns: auto;
     justify-content: start;
     align-items: stretch;
-    gap: 8px 32px;
+    gap: 12px;
     padding: 0;
     width: auto;
   }
-  .view--work .project-tab { padding-top: 0; }
   .view--work .project-tab-title { white-space: normal; }
   .view--work .project-copy .display { font-size: 64px; line-height: 1.04; text-wrap: balance; }
   /* Keeps the tallest project's height, so switching projects never moves the tabs (script.js) */
