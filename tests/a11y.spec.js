@@ -171,7 +171,7 @@ test('the whole first project copy opens its case study (stretched link)', async
 
 test('Work has the hero title as its only h1, and every project title as h2', async ({ page }) => {
   await open(page, '/#work');
-  await expect(page.locator('#view-work h1')).toHaveText('Designing clarity for high-stakes, data-dense software.');
+  await expect(page.locator('#view-work h1')).toHaveText('Designing clarity for high-stakes, data-dense software');
   await expect(page.locator('#view-work .case h2')).toHaveCount(4);
   await expect(page.locator('nav a[href="#about"]')).toHaveCount(0);
 });

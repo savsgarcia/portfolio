@@ -32,7 +32,7 @@
         var h = location.hash;
         if ((h === '' || h === '#work') && !sessionStorage.getItem('intro-seen') && !sessionStorage.getItem('from-case') &&
             !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          document.documentElement.classList.add('has-intro');
+          document.documentElement.classList.add('has-intro', 'intro-chrome');
         }
       } catch (e) {}
     })();
@@ -87,9 +87,8 @@
         <div class="hero">
           <img class="hero-portrait" src="assets/img/saul.webp" width="404" height="404" alt="Portrait of Saul García">
           <div class="hero-copy">
-            <h1 class="hero-title">Designing <em class="hero-key">clarity</em> for <span class="nowrap">high-stakes,</span> <span class="nowrap">data-dense</span> software.</h1>
-            <p class="hero-lead">Most recently simplifying clinical workflows at Oracle.</p>
-            <p class="hero-body">I take mission-critical workflows in <strong>healthcare</strong>, <strong>insurance</strong> and <strong>fintech</strong> and make them faster to use and harder to get wrong.</p>
+            <h1 class="hero-title">Designing <em class="hero-key">clarity</em> for high-stakes, data-dense software</h1>
+            <p class="hero-lead">Principal Product Designer with 8+ years untangling mission-critical systems across healthcare, insurance, and fintech.</p>
           </div>
         </div>
 
@@ -207,7 +206,7 @@
       <!-- ABOUT: no longer in the menu; still opens at #about -->
       <section class="view view--about" id="view-about" data-view="about" aria-label="About" hidden>
         <div class="about-copy">
-          <h1 class="display">Designing clarity for <span class="nowrap">high-stakes,</span> <span class="nowrap">data-dense</span> software.</h1>
+          <h1 class="display">Designing clarity for high-stakes, data-dense software.</h1>
           <p class="about-lead">Most recently simplifying clinical workflows at Oracle Health.</p>
           <p class="about-body">With a background in graphic design and frontend, I take mission-critical workflows in healthcare, insurance and fintech and make them faster to use and harder to get wrong.</p>
           <h2 class="about-label">Resume</h2>

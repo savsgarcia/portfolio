@@ -292,31 +292,25 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font-family: var(--font-display);
   font-weight: 300;
   font-size: clamp(40px, min(4.4vw, 8vh), 80px);
-  line-height: 1.04;
+  line-height: 1.08;
   letter-spacing: -0.02em;
   font-variation-settings: "opsz" 72;
   color: var(--ink-strong);
   text-wrap: balance;
-  max-width: 12em;
+  max-width: 10em;
   margin-inline: auto;
 }
-.hero-key { font-style: italic; }
-.hero-title .nowrap { white-space: nowrap; }
+/* "clarity" in italic and the green accent (large text: 3:1 is enough) */
+.hero-key { font-style: italic; color: var(--accent); }
 .hero-lead {
-  margin-top: 24px;
+  margin: 24px auto 0;
+  max-width: 600px;
   font-size: 18px;
-  line-height: 26px;
-  font-weight: 500;
+  line-height: 27px;
+  font-weight: 400;
   color: var(--ink-strong);
+  text-wrap: balance;
 }
-.hero-body {
-  margin: 12px auto 0;
-  max-width: 440px;
-  font-size: 15px;
-  line-height: 24px;
-  color: var(--ink);
-}
-.hero-body strong { font-weight: 600; color: var(--ink-strong); }
 
 /* ---------- Project cards ---------- */
 
@@ -332,7 +326,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   --c-pale: color-mix(in srgb, var(--case-color) 45%, #FFFFFF);
   --c-deep: color-mix(in srgb, var(--case-color) 70%, #5C5A50);
   --c-light: var(--case-color);
-  --c-dark: #2B2D27;
   position: relative;
   scroll-margin-top: 40px;
   border-radius: 20px;
@@ -344,11 +337,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     --c-pale: oklch(0.955 0.022 var(--case-hue));
     --c-light: oklch(0.80 0.06 var(--case-hue));
     --c-deep: oklch(0.66 0.075 var(--case-hue));
-    --c-dark: oklch(0.29 0.018 var(--case-hue));
   }
 }
 
-/* Image panel: dark at the top, the project's color at the bottom, with soft light that drifts
+/* Image panel: the card's pale shade at the top, the project's color at the bottom, with soft light that drifts
    slowly and differently on each card (script.js sets the --drift-* values at random).
    The image sits centered near the top; the panel crops it at the bottom. */
 .case-visual {
@@ -357,13 +349,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   overflow: hidden;
   aspect-ratio: 2.6 / 1;
   padding-top: 40px;
-  background: linear-gradient(to bottom, var(--c-dark) 0%, color-mix(in srgb, var(--c-dark) 40%, var(--c-deep)) 45%, var(--c-deep) 100%);
+  contain: paint;
+  background: linear-gradient(to bottom, var(--c-pale) 0%, color-mix(in srgb, var(--c-pale) 45%, var(--c-deep)) 50%, var(--c-deep) 100%);
 }
 .case-visual::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -40%;
+  inset: -25%;
+  will-change: transform;
   background:
     radial-gradient(28% 32% at 30% 72%, var(--c-light) 0%, transparent 70%),
     radial-gradient(24% 28% at 72% 66%, var(--c-deep) 0%, transparent 70%),
@@ -472,8 +466,8 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 /* Each case settles in as it reaches the screen (script.js adds .js-reveal, then .is-in) */
 .js-reveal .case {
   opacity: 0;
-  transform: translateY(32px);
-  transition: opacity var(--dur-long) var(--ease), transform 900ms var(--ease);
+  transform: translateY(24px);
+  transition: opacity var(--dur-long) var(--ease), transform 600ms var(--ease);
 }
 .js-reveal .case.is-in { opacity: 1; transform: none; }
 .js-reveal .case.is-instant { transition: none; }
@@ -778,7 +772,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .hero { padding-top: 32px; }
   .hero-portrait { width: 104px; }
   .hero-title { font-size: 40px; }
-  .hero-lead { font-size: 17px; line-height: 24px; }
+  .hero-lead { font-size: 16px; line-height: 24px; }
   .cases { gap: 16px; }
   .case { border-radius: 16px; }
   .case-visual { aspect-ratio: 4 / 3; padding-top: 24px; }
@@ -847,6 +841,20 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 /* Ended early: everything comes in at once */
 .has-intro .hero.is-fast .intro-w,
 .has-intro .hero.is-fast .hero-portrait { transition-delay: 0ms !important; transition-duration: var(--dur-medium); }
+
+/* The menu stays out of the way while the intro tells it: only the hero shows, centered on
+   the screen. Once it ends or is skipped (script.js removes intro-chrome), the menu fades in
+   and, on desktop, the hero glides to its place beside the sidebar. */
+.topbar,
+.site-footer { transition: opacity var(--dur-long) var(--ease); }
+.intro-chrome .topbar,
+.intro-chrome .site-footer { opacity: 0; }
+@media (min-width: 1681px) {
+  .sidebar { transition: opacity var(--dur-long) var(--ease); }
+  .intro-chrome .sidebar { opacity: 0; }
+  .hero { transition: transform 700ms var(--ease); }
+  .intro-chrome .hero { transform: translateX(calc(var(--side) / -2)); }
+}
 
 /* Work does not fade in as a view while the intro tells it, nor again when it ends
    (intro-done stays until the view changes) */

@@ -130,7 +130,8 @@
         if (child.nodeType === 1) { walk(child); return; }
         if (child.nodeType !== 3) return;
         const frag = document.createDocumentFragment();
-        child.textContent.split(/(\s+)/).forEach((part) => {
+        // Split at spaces, and after hyphens so "data-dense" can still break at its hyphen
+        child.textContent.split(/(\s+)|(?<=-)(?=\S)/).forEach((part) => {
           if (!part) return;
           if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
           const w = document.createElement('span');
@@ -148,14 +149,13 @@
   const at = (el, t) => el.style.setProperty('--d', t + 'ms');
 
   // The story, in ms from the start: the portrait, then the title word by word, then the line
-  // and the paragraph a little faster, then the first case.
+  // below it a little faster, then the menu and the first case.
   hero.style.setProperty('--rest-delay', '100ms'); // the portrait
   const title = wrapWords(hero.querySelector('.hero-title'));
-  title.forEach((w, i) => at(w, 500 + i * 110));
-  let t = 500 + (title.length - 1) * 110 + 900;
-  wrapWords(hero.querySelector('.hero-lead')).forEach((w) => { at(w, t); t += 70; });
-  t += 400;
-  wrapWords(hero.querySelector('.hero-body')).forEach((w) => { at(w, t); t += 40; });
+  title.forEach((w, i) => at(w, 350 + i * 85));
+  let t = 350 + (title.length - 1) * 85 + 600;
+  wrapWords(hero.querySelector('.hero-lead')).forEach((w) => { at(w, t); t += 35; });
+  t += 300;
   const storyEnd = t + 700;
   hero.classList.add('is-ready');
 
@@ -179,6 +179,8 @@
       }
     }
     introRunning = false;
+    // The menu (sidebar or top bar) comes in once the story is told or skipped
+    root.classList.remove('intro-chrome');
     waiting.forEach(show);
     waiting.clear();
     // The words are already in place: dropping the class changes nothing on screen
