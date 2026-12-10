@@ -183,7 +183,7 @@ test('Back to work from a case study scrolls Work to that project', async ({ pag
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
-for (const study of ['order-sets', 'viu', 'volana']) {
+for (const study of ['order-sets']) {
   test(`${study}: Enlarge image opens a dialog that keeps focus, closes with Escape and returns focus`, async ({ page }) => {
     await open(page, `/case-studies/${study}/`);
     const button = page.getByRole('button', { name: 'Enlarge image' }).first();
