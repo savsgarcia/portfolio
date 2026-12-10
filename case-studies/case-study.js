@@ -203,6 +203,65 @@
     // Return focus to the button that opened it.
     dialog.addEventListener('close', () => opener.focus());
   }
+  /* ---------- Enlarge images ----------
+     Images marked data-enlarge get a real button (top right) that opens the image at full size
+     in a native <dialog>: fitted to the window's width, never past its own size; tall images
+     scroll inside it. Esc, the close button or a click outside the image closes it, and focus
+     returns to the button that opened it. */
+  const zoomable = Array.from(document.querySelectorAll('img[data-enlarge]'));
+  if (zoomable.length && typeof HTMLDialogElement === 'function') {
+    const zoomDialog = document.createElement('dialog');
+    zoomDialog.className = 'cs-zoom-dialog';
+    zoomDialog.setAttribute('aria-label', 'Enlarged image');
+    zoomDialog.innerHTML =
+      '<button class="cs-zoom-dialog__close" type="button" aria-label="Close">' +
+      '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>' +
+      '<img class="cs-zoom-dialog__img" alt="">';
+    document.body.appendChild(zoomDialog);
+    const big = zoomDialog.querySelector('img');
+    const closeBtn = zoomDialog.querySelector('button');
+    let zoomOpener = null;
+
+    zoomable.forEach((img) => {
+      const wrap = document.createElement('span');
+      wrap.className = 'cs-zoom';
+      img.parentNode.insertBefore(wrap, img);
+      wrap.appendChild(img);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cs-zoom__btn';
+      btn.setAttribute('aria-label', 'Enlarge image');
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.dataset.umamiEvent = 'Enlarge image';
+      btn.dataset.umamiEventImage = (img.getAttribute('src') || '').split('/').pop().replace(/\.\w+$/, '');
+      btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M12.5 12.5L17 17M8.5 6v5M6 8.5h5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';
+      wrap.appendChild(btn);
+      btn.addEventListener('click', () => {
+        zoomOpener = btn;
+        big.src = img.currentSrc || img.src;
+        big.alt = img.alt;
+        big.style.setProperty('--w', img.naturalWidth ? img.naturalWidth + 'px' : 'none');
+        zoomDialog.showModal();
+        zoomDialog.scrollTop = 0;
+        document.documentElement.classList.add('has-zoom');
+      });
+    });
+
+    closeBtn.addEventListener('click', () => zoomDialog.close());
+    // A click anywhere but the image or the close button closes it
+    zoomDialog.addEventListener('click', (event) => {
+      if (event.target !== big && !closeBtn.contains(event.target)) zoomDialog.close();
+    });
+    // The close button is the only control: Tab and Shift+Tab stay on it
+    zoomDialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Tab') { event.preventDefault(); closeBtn.focus(); }
+    });
+    zoomDialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('has-zoom');
+      if (zoomOpener) zoomOpener.focus();
+    });
+  }
+
   /* ---------- Motion: blocks settle in as they enter, numbers count up ---------- */
 
   // Skipped entirely with prefers-reduced-motion: everything shows at once, numbers at their value.

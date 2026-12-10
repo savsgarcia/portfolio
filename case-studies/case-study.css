@@ -828,3 +828,61 @@
 /* Reading progress bar (case-study.js): 5px across the top, in the site's green accent */
 .cs-progress { position: fixed; top: 0; left: 0; right: 0; z-index: 60; height: 5px; pointer-events: none; }
 .cs-progress__fill { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+
+/* ---------- Enlarge images (case-study.js, img[data-enlarge]) ----------
+   The image sits in a wrapper that takes its place; a round button at its top right opens it
+   in a full-window dialog, fitted to the width and never past its own size. */
+.cs-zoom { position: relative; display: block; }
+.cs-zoom__btn {
+  position: absolute; top: 12px; right: 12px; z-index: 1;
+  display: grid; place-items: center;
+  width: 40px; height: 40px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .94);
+  color: var(--ink-strong);
+  box-shadow: 0 1px 2px rgba(30, 41, 59, .18), 0 4px 12px rgba(30, 41, 59, .14);
+  cursor: zoom-in;
+  transition: transform var(--dur-short) var(--ease), background-color var(--dur-short) var(--ease);
+}
+.cs-zoom__btn:hover { background: #fff; transform: scale(1.06); }
+.cs-zoom__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cs-zoom .cs-zoom__btn::after { content: ""; position: absolute; inset: -4px; } /* 48px touch target */
+
+/* Where the image had its own width, the wrapper takes it */
+.cs-hero .cs-zoom { max-width: calc(var(--cs-content) + 2 * var(--cs-pad)); margin: 0 auto; }
+.cs-hero .cs-zoom:has(.os-screen) { width: min(var(--cs-content), calc(100% - 80px)); max-width: none; }
+.cs-hero .cs-zoom .os-screen { width: 100%; }
+.cs-decision__media--zebra .cs-zoom { max-width: 360px; margin: 0 auto; }
+.cs-decision__media--zebra .cs-zoom img { max-width: 100%; }
+
+.has-zoom { overflow: hidden; }
+.cs-zoom-dialog {
+  width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none;
+  margin: 0; padding: 64px 24px 24px; border: 0;
+  background: rgba(15, 23, 42, .94);
+  overflow: auto; overscroll-behavior: contain;
+  cursor: zoom-out;
+}
+.cs-zoom-dialog[open] { display: flex; flex-direction: column; } /* auto margins center a small image, a tall one scrolls from its top */
+.cs-zoom-dialog::backdrop { background: transparent; }
+.cs-zoom-dialog__img {
+  display: block; margin: auto; flex: none;
+  width: min(100%, var(--w, 100%)); height: auto;
+  border-radius: 8px;
+  cursor: default;
+}
+.cs-zoom-dialog__close {
+  position: fixed; top: 12px; right: 12px;
+  display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .94); color: var(--ink-strong);
+  cursor: pointer;
+}
+.cs-zoom-dialog__close:hover { background: #fff; }
+.cs-zoom-dialog__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 699px) {
+  .cs-zoom__btn { top: 8px; right: 8px; width: 36px; height: 36px; }
+  .cs-zoom-dialog { padding: 64px 8px 16px; }
+}
+

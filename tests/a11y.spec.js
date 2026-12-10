@@ -182,3 +182,19 @@ test('Back to work from a case study scrolls Work to that project', async ({ pag
   await expect(page.locator('#case-volana')).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
+
+for (const study of ['order-sets', 'viu', 'volana']) {
+  test(`${study}: Enlarge image opens a dialog that keeps focus, closes with Escape and returns focus`, async ({ page }) => {
+    await open(page, `/case-studies/${study}/`);
+    const button = page.getByRole('button', { name: 'Enlarge image' }).first();
+    await button.click();
+    const dialog = page.locator('dialog.cs-zoom-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('img')).toHaveAttribute('alt', /\S/);
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+}
