@@ -36,7 +36,7 @@
   --c2: clamp(256px, 17.3vw, 332px);
   --c3: clamp(330px, 23.9vw, 459px);
   --c3-exp: 288px; /* longest line in the role column (~239px) + 24px padding each side */
-  --top: clamp(132px, 29.5vh, 320px);
+  --top: 96px; /* space above Experience and About, under the top bar */
 
   /* Dotted divider (1px dot, 6px gap) */
   --dots: linear-gradient(to bottom, var(--divider) 0 1px, transparent 1px 7px);
@@ -101,77 +101,67 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 
 /* ==========================================================
-   Desktop layout
+   Header: one bar across the top
+   From 1025px: the name, the menu (Work, Experience) and the contact links on the right.
+   Below 1025px: the name and a hamburger button; the menu opens full screen with the
+   contact links at its bottom.
    ========================================================== */
 
-.topbar { display: none; }
-
-/* Header wrapper exists for the landmark only; its children lay out in .layout */
+/* Header wrapper exists for the landmark only */
 .site-header { display: contents; }
 
-.layout {
-  display: grid;
-  grid-template-columns: var(--side) 1fr;
-  padding-left: var(--gutter);
-  min-height: 100vh;
-  min-height: 100dvh;
-}
+.layout { min-height: 100vh; min-height: 100dvh; }
 
-/* ---------- Sidebar ---------- */
-
-.sidebar {
+.topbar {
   position: sticky;
   top: 0;
-  height: 100vh;
-  height: 100dvh;
+  z-index: 30;
   display: flex;
-  flex-direction: column;
-  /* 40px above the name; bottom leaves room for the footer (24px gap + 24px line + 40px) */
-  padding: 40px 24px 88px;
-  background-image: var(--dots);
-  background-size: 1px 7px;
-  background-position: right top;
-  background-repeat: repeat-y;
+  align-items: center;
+  gap: 16px;
+  padding: 24px clamp(40px, 4.2vw, 80px);
+  background: rgba(255, 254, 251, .92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .brand {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex: none;
   text-decoration: none;
-  align-self: flex-start;
 }
 .brand-name {
+  display: block;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 32px;
+  font-size: 30px;
   line-height: 32px;
   letter-spacing: -0.02em;
   font-variation-settings: "opsz" 32;
+  white-space: nowrap;
 }
-.brand-role {
-  font-size: 14px;
-  line-height: 18px;
+
+.menu {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-left: clamp(48px, 6.4vw, 120px);
 }
 
 .nav {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: calc(var(--top) - 94px); /* 40px padding + the name (32px) and role (4px gap + 18px) */
+  align-items: center;
+  gap: 24px;
 }
 .nav-link {
   position: relative;
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: 28px;
-  line-height: 32px;
-  padding-bottom: 8px;
-  color: var(--faint);
+  padding: 8px 4px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--ink);
   text-decoration: none;
-  font-variation-settings: "opsz" 48;
-  transition: color var(--dur-short) var(--ease);
 }
 .nav-link::after {
   content: "";
@@ -183,66 +173,102 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   transform-origin: left;
   transition: transform var(--dur-medium) var(--ease);
 }
-.nav-link:hover { color: var(--ink); }
-.nav-link[aria-current="page"] { color: var(--ink); }
+.nav-link:hover::after { transform: scaleX(.4); }
 .nav-link[aria-current="page"]::after { transform: scaleX(1); }
 
 .contact {
-  margin-top: auto;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.status {
-  display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 24px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--ink-strong);
-}
-.status-dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.contact-title {
-  margin-top: 8px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 24px;
-  line-height: 32px;
-  white-space: nowrap;
-  font-variation-settings: "opsz" 28;
 }
 .contact-link {
-  margin-top: 8px;
   font-size: 14px;
   line-height: 22px;
   color: var(--ink-soft);
   text-decoration: none;
+  white-space: nowrap;
 }
-.contact-link + .contact-link { margin-top: 8px; }
 .contact-link:hover,
 .contact-link--underline { text-decoration: underline; text-underline-offset: 3px; }
 
-.site-footer {
-  /* Shown at the bottom of the sidebar: 40px from the bottom, like the name from the top */
-  position: fixed;
-  left: 24px;
-  bottom: 40px;
-  z-index: 5;
-}
+.menu-toggle { display: none; }
+
+/* Footer: "Last update", at the end of the page */
+.site-footer { padding: 0 clamp(40px, 4.2vw, 80px) 32px; }
 .last-update {
   font-size: 12px;
   line-height: 24px;
   font-weight: 300;
   letter-spacing: 0.04em;
   color: var(--ink-strong);
+}
+
+/* Below 1025px: the hamburger menu */
+@media (max-width: 1024px) {
+  body.menu-open { overflow: hidden; }
+  .topbar { justify-content: space-between; padding: 20px var(--gutter); }
+  .brand-name { font-size: 22.3px; line-height: 22px; }
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    font-weight: 500;
+    font-size: 16px;
+  }
+  .menu-toggle .icon-close { display: none; }
+  .menu-open .menu-toggle .icon-open { display: none; }
+  .menu-open .menu-toggle .icon-close { display: block; }
+
+  /* The menu opens full screen under the bar: big links at the top, contact links at the bottom */
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    margin: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    /* bottom leaves room for the footer: 24px gap + 24px line + 20px */
+    padding: 104px var(--gutter) 68px;
+    background: var(--bg);
+    overflow-y: auto;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--dur-medium) var(--ease), visibility 0s linear var(--dur-medium);
+  }
+  /* The bar's blur would make it the containing block of the fixed menu: off while it is open */
+  .menu-open .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
+  .menu-open .menu {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity var(--dur-medium) var(--ease);
+  }
+  .nav { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12vh; }
+  .nav-link {
+    padding: 0 0 8px;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 48px;
+    line-height: 48px;
+    font-variation-settings: "opsz" 48;
+    color: var(--faint);
+  }
+  .nav-link:hover, .nav-link[aria-current="page"] { color: var(--ink); }
+  .nav-link:hover::after { transform: scaleX(0); }
+  .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+  .contact { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: auto; padding-top: 48px; }
+
+  /* Footer at the end of the page; while the menu is open it shows at the menu's bottom */
+  .site-footer { padding: 0 var(--gutter) 20px; }
+  .menu-open .site-footer {
+    position: fixed;
+    left: var(--gutter);
+    bottom: 20px;
+    z-index: 35;
+    padding: 0;
+  }
 }
 
 /* ---------- Views ---------- */
@@ -278,16 +304,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: clamp(48px, 7vh, 96px) 0 clamp(48px, 7vh, 80px);
+  /* Spaces follow the window's height, so the first project always shows below */
+  padding: clamp(16px, 5vh, 72px) 0 clamp(32px, 6vh, 72px);
 }
 .hero-portrait {
-  width: clamp(120px, 9vw, 160px);
+  width: clamp(88px, min(9vw, 15vh), 160px);
   height: auto;
   aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
 }
-.hero-copy { margin-top: 24px; }
+.hero-copy { margin-top: clamp(16px, 2.5vh, 24px); }
 .hero-title {
   font-family: var(--font-display);
   font-weight: 300;
@@ -303,7 +330,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* "clarity" in italic and the green accent (large text: 3:1 is enough) */
 .hero-key { font-style: italic; color: var(--accent); }
 .hero-lead {
-  margin: 24px auto 0;
+  margin: clamp(16px, 2.5vh, 24px) auto 0;
   max-width: 600px;
   font-size: 18px;
   line-height: 27px;
@@ -329,7 +356,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   --c-cursor: color-mix(in srgb, var(--case-color) 35%, #1E293B);
   position: relative;
   isolation: isolate;
-  scroll-margin-top: 40px;
+  scroll-margin-top: 112px; /* under the top bar */
   border-radius: 20px;
   overflow: hidden;
   background: var(--c-pale);
@@ -578,80 +605,6 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 @media (max-width: 1680px) {
   :root { --gutter: 20px; }
 
-  body.menu-open { overflow: hidden; }
-
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 20px var(--gutter);
-    background: rgba(255, 254, 251, .92);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  .menu-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 44px;
-    font-weight: 500;
-    font-size: 16px;
-  }
-  .menu-toggle .icon-close { display: none; }
-  .menu-open .menu-toggle .icon-open { display: none; }
-  .menu-open .menu-toggle .icon-close { display: block; }
-
-  .brand--compact { align-items: flex-start; align-self: center; text-align: left; }
-  .brand--compact .brand-name { font-size: 22.3px; line-height: 22px; } /* as wide as "Product designer" below */
-  .brand--compact .brand-role { font-size: 13px; }
-
-  .layout {
-    display: block;
-    padding-left: 0;
-    min-height: 0;
-  }
-
-  /* Sidebar becomes a full-screen menu */
-  .sidebar {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    height: auto;
-    /* bottom leaves room for the footer: 24px gap + 24px line + 20px */
-    padding: 104px var(--gutter) 68px;
-    background: var(--bg);
-    overflow-y: auto;
-    visibility: hidden;
-    opacity: 0;
-    transition: opacity var(--dur-medium) var(--ease), visibility 0s linear var(--dur-medium);
-  }
-  .menu-open .sidebar {
-    visibility: visible;
-    opacity: 1;
-    transition: opacity var(--dur-medium) var(--ease);
-  }
-  .sidebar > .brand { display: none; }
-  .nav { margin-top: 12vh; padding-left: 0; }
-  .nav-link { font-size: 48px; line-height: 48px; }
-  .contact { margin-top: auto; padding-top: 48px; }
-  /* Footer sits at the end of the page; while the menu is open it shows at the menu's bottom */
-  .site-footer {
-    position: static;
-    padding: 0 var(--gutter) 20px;
-  }
-  .menu-open .site-footer {
-    position: fixed;
-    left: var(--gutter);
-    bottom: 20px;
-    z-index: 25;
-    padding: 0;
-  }
-
   .view { min-height: 0; }
 
   /* Experience */
@@ -712,14 +665,11 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 /* Work below 1681px: the top bar is above, so the hero starts closer to it */
 @media (max-width: 1680px) {
   .view--work { padding: 0 var(--gutter) 80px; }
-  .case { scroll-margin-top: 104px; } /* under the top bar */
+
 }
 
-/* Small desktop (1025–1680px): the top bar and open menu with 40px side margins */
+/* Small desktop (1025–1680px): Work with 40px side margins */
 @media (min-width: 1025px) and (max-width: 1680px) {
-  .topbar { padding-left: 40px; padding-right: 40px; }
-  .sidebar { padding-left: 40px; padding-right: 40px; }
-  .menu-open .site-footer { left: 40px; }
   .view--work { padding-left: 40px; padding-right: 40px; }
 }
 
@@ -741,15 +691,14 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 @media (min-width: 700px) and (max-width: 1024px) {
   :root { --gutter: max(20px, calc((100vw - 720px) / 2)); }
   /* The top bar and the open menu span the full width with 40px side margins */
-  .topbar { padding-left: 40px; padding-right: 40px; }
-  .sidebar { padding-left: 40px; padding-right: 40px; }
+  .topbar, .menu { padding-left: 40px; padding-right: 40px; }
   .menu-open .site-footer { left: 40px; }
   .hero-title { font-size: 52px; }
 }
 
 @media (max-width: 699px) {
-  .hero { padding-top: 32px; }
-  .hero-portrait { width: 104px; }
+  .hero { padding-top: clamp(12px, 3vh, 32px); }
+  .hero-portrait { width: clamp(72px, 13vh, 104px); }
   .hero-title { font-size: 40px; }
   .hero-lead { font-size: 16px; line-height: 24px; }
   .cases { gap: 16px; }
@@ -823,20 +772,13 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 
 /* The menu and the projects stay out of the way while the intro tells it: only the hero shows,
    centered on the screen. The class is set in the <head>, so nothing flashes before it. Once it
-   ends or is skipped (script.js removes intro-chrome), the menu and the projects fade in
-   and, on desktop, the hero glides to its place beside the sidebar. */
+   ends or is skipped (script.js removes intro-chrome), the menu and the projects fade in. */
 .topbar,
 .site-footer,
 .cases { transition: opacity var(--dur-long) var(--ease); }
 .intro-chrome .topbar,
 .intro-chrome .site-footer,
 .intro-chrome .cases { opacity: 0; animation: intro-fallback 0s linear 6s forwards; } /* if the script never runs */
-@media (min-width: 1681px) {
-  .sidebar { transition: opacity var(--dur-long) var(--ease); }
-  .intro-chrome .sidebar { opacity: 0; }
-  .hero { transition: transform 700ms var(--ease); }
-  .intro-chrome .hero { transform: translateX(calc(var(--side) / -2)); }
-}
 
 /* Work does not fade in as a view while the intro tells it, nor again when it ends
    (intro-done stays until the view changes) */

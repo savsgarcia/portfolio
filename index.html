@@ -46,36 +46,26 @@
   <div class="layout">
     <!-- Site header: top bar (tablet/phone) + sidebar (desktop, or the open menu on smaller screens) -->
     <header class="site-header">
+      <!-- One bar: the name, the menu (Work, Experience) and the contact links. Below 1025px the menu
+           and contact links move into the hamburger menu, with the contact links at its bottom. -->
       <div class="topbar">
-        <a class="brand brand--compact" href="#work">
-          <span class="brand-name">saúl garcía</span>
-          <span class="brand-role">Product designer</span>
-        </a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">
+        <a class="brand" href="#work"><span class="brand-name">saúl garcía</span></a>
+        <div class="menu" id="site-menu">
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#work" data-view="work" data-umami-event="Nav" data-umami-event-view="work">Work</a>
+            <a class="nav-link" href="#experience" data-view="experience" data-umami-event="Nav" data-umami-event-view="experience">Experience</a>
+          </nav>
+          <div class="contact">
+            <a class="contact-link" data-umami-event="Email" href="mailto:saulgarciavital@gmail.com">saulgarciavital@gmail.com</a>
+            <a class="contact-link contact-link--underline" data-umami-event="LinkedIn" href="https://www.linkedin.com/in/saul-garc%C3%ADa-9406a298" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="contact-link contact-link--underline" data-umami-event="Resume" data-umami-event-lang="en" href="assets/cv/Saul-Garcia-Product-Designer-CV-EN.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+          </div>
+        </div>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
           <svg class="icon-open" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
           <svg class="icon-close" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
           <span class="menu-toggle-label">menu</span>
         </button>
-      </div>
-
-      <div class="sidebar" id="sidebar">
-        <a class="brand" href="#work">
-          <span class="brand-name">saúl garcía</span>
-          <span class="brand-role">Product designer</span>
-        </a>
-
-        <nav class="nav" aria-label="Main">
-          <a class="nav-link" href="#work" data-view="work" data-umami-event="Nav" data-umami-event-view="work">Work</a>
-          <a class="nav-link" href="#experience" data-view="experience" data-umami-event="Nav" data-umami-event-view="experience">Experience</a>
-        </nav>
-
-        <div class="contact">
-          <p class="status"><span class="status-dot" aria-hidden="true"></span>I’m available for work</p>
-          <p class="contact-title">Let’s get in touch</p>
-          <a class="contact-link" data-umami-event="Email" href="mailto:saulgarciavital@gmail.com">saulgarciavital@gmail.com</a>
-          <a class="contact-link contact-link--underline" data-umami-event="LinkedIn" href="https://www.linkedin.com/in/saul-garc%C3%ADa-9406a298" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="contact-link contact-link--underline" data-umami-event="Resume" data-umami-event-lang="en" href="assets/cv/Saul-Garcia-Product-Designer-CV-EN.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
-        </div>
       </div>
     </header>
 
@@ -228,7 +218,7 @@
             <div class="job-role">
               <span class="job-dot" aria-hidden="true"></span>
               <h2 class="job-title">UI designer</h2>
-              <p class="job-meta">Banking - Mexico City</p>
+              <p class="job-meta">Banking - Mexico City (Contractor via Gesfor)</p>
             </div>
             <p class="job-desc">Designed the cardless QR withdrawal flow for ATMs and evaluated online banking through user interviews, to bring more cash transactions to the mobile app.</p>
           </li>

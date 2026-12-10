@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { targets, open } = require('./pages');
 
-// Common screen widths, plus 1100px where the layout switches to the desktop sidebar.
+// Common screen widths, plus 1024/1100px around where the top bar shows its full menu (from 1025px).
 const WIDTHS = [360, 390, 834, 1024, 1100, 1280, 1440, 1920];
 
 // This test sets its own widths, so it only needs to run in one project.

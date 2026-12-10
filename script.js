@@ -139,7 +139,7 @@
         });
       }
     }
-    // The menu (sidebar or top bar) and the projects come in once the story is told or skipped
+    // The top bar and the projects come in once the story is told or skipped
     root.classList.remove('intro-chrome');
     // The words are already in place: dropping the class changes nothing on screen
     // (intro-done keeps Work from fading in again as a view, until the view changes)
