@@ -26,11 +26,18 @@
     closeMenu();
     if (focus) {
       window.scrollTo(0, 0);
-      main.focus({ preventScroll: true });
+      // Screen readers start the new view at its heading (h1 has tabindex="-1"), not inside it
+      const h1 = document.querySelector('#view-' + v + ' h1');
+      (h1 || main).focus({ preventScroll: true });
     }
   }
 
-  window.addEventListener('hashchange', function () { showView(true); });
+  // Only a view's hash switches views: "Skip to content" (#main) keeps the view and lets the browser focus main
+  window.addEventListener('hashchange', function () {
+    const h = location.hash.replace('#', '');
+    if (h && views.indexOf(h) < 0) return;
+    showView(true);
+  });
 
   /* ---------- Mobile menu ---------- */
 
@@ -84,8 +91,18 @@
   const hero = document.querySelector('.hero');
   try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
 
+  // Screen readers read the text whole, from a visually hidden copy: the word boxes are only
+  // for the eye (aria-hidden), so VoiceOver does not stop on every word.
   const wrapWords = (el) => {
     const words = [];
+    const spoken = document.createElement('span');
+    spoken.className = 'visually-hidden';
+    spoken.textContent = el.textContent;
+    const shown = document.createElement('span');
+    shown.setAttribute('aria-hidden', 'true');
+    while (el.firstChild) shown.appendChild(el.firstChild);
+    el.append(spoken, shown);
+    el = shown;
     const walk = (node) => {
       Array.from(node.childNodes).forEach((child) => {
         if (child.nodeType === 1) { walk(child); return; }
