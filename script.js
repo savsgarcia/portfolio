@@ -64,8 +64,8 @@
 })();
 
 /* ---------- Work: the hero's intro, cases that appear on screen, and back from a case study ----------
-   First visit of the session to Work (class set in <head>): the hero's text writes itself in place,
-   word by word, "clarity" turns green, then the portrait and the first case appear. Any click, key,
+   First visit of the session to Work (class set in <head>): the portrait appears, then the hero's
+   text writes itself in place, word by word, then the first case appears. Any click, key,
    scroll or touch shows it all at once. Never with reduced motion (the class is never set). */
 (function () {
   'use strict';
@@ -100,6 +100,25 @@
     cases.forEach((c) => { if (!c.classList.contains('is-in')) io.observe(c); });
   }
 
+  /* Card backgrounds drift slowly, each on its own random path, only while on screen */
+  if (!reduced && 'IntersectionObserver' in window) {
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    cases.forEach((c) => {
+      const v = c.querySelector('.case-visual');
+      v.style.setProperty('--drift-dur', rnd(18, 30).toFixed(1) + 's');
+      v.style.setProperty('--drift-delay', '-' + rnd(0, 20).toFixed(1) + 's');
+      [1, 2, 3].forEach((i) => {
+        v.style.setProperty('--drift-x' + i, rnd(-8, 8).toFixed(1) + '%');
+        v.style.setProperty('--drift-y' + i, rnd(-6, 6).toFixed(1) + '%');
+        v.style.setProperty('--drift-r' + i, rnd(-12, 12).toFixed(1) + 'deg');
+      });
+    });
+    const onscreen = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle('is-onscreen', e.isIntersecting));
+    });
+    cases.forEach((c) => onscreen.observe(c));
+  }
+
   if (!introRunning) return;
   const hero = document.querySelector('.hero');
   try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
@@ -128,18 +147,15 @@
   };
   const at = (el, t) => el.style.setProperty('--d', t + 'ms');
 
-  // The story, in ms from the start: the title word by word, "clarity" turns green, then the
-  // line and the paragraph a little faster, then the portrait and the first case.
+  // The story, in ms from the start: the portrait, then the title word by word, then the line
+  // and the paragraph a little faster, then the first case.
+  hero.style.setProperty('--rest-delay', '100ms'); // the portrait
   const title = wrapWords(hero.querySelector('.hero-title'));
-  title.forEach((w, i) => at(w, 200 + i * 110));
-  const titleEnd = 200 + (title.length - 1) * 110;
-  hero.style.setProperty('--key-delay', (titleEnd + 400) + 'ms');
-  let t = titleEnd + 1100;
+  title.forEach((w, i) => at(w, 500 + i * 110));
+  let t = 500 + (title.length - 1) * 110 + 900;
   wrapWords(hero.querySelector('.hero-lead')).forEach((w) => { at(w, t); t += 70; });
   t += 400;
   wrapWords(hero.querySelector('.hero-body')).forEach((w) => { at(w, t); t += 40; });
-  t += 300;
-  hero.style.setProperty('--rest-delay', t + 'ms'); // the portrait
   const storyEnd = t + 700;
   hero.classList.add('is-ready');
 

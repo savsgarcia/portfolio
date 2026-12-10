@@ -264,163 +264,158 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 
 /* ---------- Work ----------
-   The hero (value proposition + portrait), then the four projects one below the other.
-   Each project: its image in a wide panel with a soft glow in the project's color (--glow),
-   then the title on the left and the description and link on the right (one column below 1025px). */
+   The hero (portrait, value proposition), then the four projects one below the other as cards,
+   in the case studies' 1040px content column. Every card takes its shades from one color
+   (--case-color on the article) through the same formula, so all four are equally pale. */
 
 .view--work { padding: 0 40px 120px; }
 
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(240px, 5fr);
-  padding: clamp(64px, 11vh, 160px) 0 clamp(56px, 9vh, 112px);
-}
-.hero-copy { padding-right: 48px; }
-.hero-title {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(40px, min(4.4vw, 8vh), 96px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-  font-variation-settings: "opsz" 72;
-  color: var(--ink-strong);
-  text-wrap: balance;
-  max-width: 12em;
-}
-/* "clarity" in green (large text: 3:1 is enough) */
-.hero-key { font-style: normal; color: var(--accent); }
-.hero-title .nowrap { white-space: nowrap; }
-.hero-lead {
-  margin-top: 24px;
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 500;
-  color: var(--ink);
-}
-.hero-body {
-  margin-top: 16px;
-  max-width: 480px;
-  color: var(--ink);
-}
-.hero-body strong { font-weight: 500; color: var(--ink-strong); }
+.hero,
+.cases { width: 100%; max-width: 1040px; margin-inline: auto; }
 
-/* Portrait, centered right of a dotted line */
-.hero-portrait {
-  margin: 0;
+.hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 24px 0 24px 32px;
-  background-image: var(--dots);
-  background-size: 1px 7px;
-  background-position: left top;
-  background-repeat: repeat-y;
+  text-align: center;
+  padding: clamp(48px, 7vh, 96px) 0 clamp(48px, 7vh, 80px);
 }
-.hero-portrait img {
-  width: clamp(160px, 12vw, 240px);
+.hero-portrait {
+  width: clamp(120px, 9vw, 160px);
   height: auto;
   aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
 }
-.hero-portrait figcaption { font-size: 14px; line-height: 22px; color: var(--ink-soft); text-align: center; }
+.hero-copy { margin-top: 24px; }
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(40px, min(4.4vw, 8vh), 80px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 72;
+  color: var(--ink-strong);
+  text-wrap: balance;
+  max-width: 12em;
+  margin-inline: auto;
+}
+.hero-key { font-style: italic; }
+.hero-title .nowrap { white-space: nowrap; }
+.hero-lead {
+  margin-top: 24px;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+.hero-body {
+  margin: 12px auto 0;
+  max-width: 440px;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--ink);
+}
+.hero-body strong { font-weight: 600; color: var(--ink-strong); }
+
+/* ---------- Project cards ---------- */
 
 .cases {
   display: flex;
   flex-direction: column;
-  gap: clamp(96px, 10vw, 160px);
+  gap: 24px;
 }
-.case { scroll-margin-top: 40px; }
 
-/* Image panel: a light wash of the project's color that deepens toward the bottom, and a soft
-   glow of the same color behind it (a shadow, so it never makes the page scroll sideways).
-   The image sits centered near the top; the panel crops it. */
+.case {
+  /* One formula for every project: the same lightness and chroma in OKLCH, only the hue changes
+     (--case-hue: the OKLCH hue of the project's color, --case-color). Fallback first. */
+  --c-pale: color-mix(in srgb, var(--case-color) 45%, #FFFFFF);
+  --c-deep: color-mix(in srgb, var(--case-color) 70%, #5C5A50);
+  --c-light: var(--case-color);
+  --c-dark: #2B2D27;
+  position: relative;
+  scroll-margin-top: 40px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--c-pale);
+}
+@supports (color: oklch(0.5 0.1 100)) {
+  .case {
+    --c-pale: oklch(0.955 0.022 var(--case-hue));
+    --c-light: oklch(0.80 0.06 var(--case-hue));
+    --c-deep: oklch(0.66 0.075 var(--case-hue));
+    --c-dark: oklch(0.29 0.018 var(--case-hue));
+  }
+}
+
+/* Image panel: dark at the top, the project's color at the bottom, with soft light that drifts
+   slowly and differently on each card (script.js sets the --drift-* values at random).
+   The image sits centered near the top; the panel crops it at the bottom. */
 .case-visual {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 2 / 1;
-  max-height: min(76vh, 760px);
-  border-radius: 24px;
   overflow: hidden;
-  padding-top: 5%;
-  background:
-    radial-gradient(120% 100% at 50% 100%, var(--glow) 0%, color-mix(in srgb, var(--glow) 55%, var(--bg)) 55%, color-mix(in srgb, var(--glow) 25%, var(--bg)) 100%);
-  box-shadow: 0 32px 96px -24px var(--glow), 0 0 64px -8px color-mix(in srgb, var(--glow) 70%, transparent);
+  aspect-ratio: 2.6 / 1;
+  padding-top: 40px;
+  background: linear-gradient(to bottom, var(--c-dark) 0%, color-mix(in srgb, var(--c-dark) 40%, var(--c-deep)) 45%, var(--c-deep) 100%);
 }
+.case-visual::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40%;
+  background:
+    radial-gradient(28% 32% at 30% 72%, var(--c-light) 0%, transparent 70%),
+    radial-gradient(24% 28% at 72% 66%, var(--c-deep) 0%, transparent 70%),
+    radial-gradient(30% 22% at 55% 88%, var(--c-light) 0%, transparent 72%);
+  opacity: .75;
+}
+/* The drift never exists with reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .case-visual::before {
+    animation: case-drift var(--drift-dur, 24s) ease-in-out var(--drift-delay, 0s) infinite alternate;
+    animation-play-state: paused;
+  }
+  .case.is-onscreen .case-visual::before { animation-play-state: running; }
+}
+@keyframes case-drift {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+  33%  { transform: translate(var(--drift-x1, 6%), var(--drift-y1, -4%)) rotate(var(--drift-r1, 8deg)) scale(1.05); }
+  66%  { transform: translate(var(--drift-x2, -5%), var(--drift-y2, 3%)) rotate(var(--drift-r2, -6deg)) scale(.97); }
+  100% { transform: translate(var(--drift-x3, 3%), var(--drift-y3, 5%)) rotate(var(--drift-r3, 4deg)) scale(1.03); }
+}
+
 .project-image {
+  position: relative;
   display: block;
-  width: 72%;
+  width: 76%;
   max-width: none;
   height: auto;
   margin: 0 auto;
 }
-/* The exported images carry a thin transparent edge (shadow room) */
 .project-image--viu { width: 64%; }
 .project-image--volana { width: 66%; }
 
-/* Copy under the image */
+/* Copy under the image, on the pale shade */
 .project-copy {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 24px 48px;
-  margin-top: 32px;
-  padding: 0 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 56px;
+  padding: 32px 40px 40px;
 }
 .case-head { min-width: 0; }
-.case-text { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding-top: 38px; }
+.case-text { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding-top: 6px; }
 
 .project-copy .display {
-  font-size: clamp(40px, min(3.6vw, 7vh), 72px);
-  line-height: 1.04;
+  font-size: clamp(32px, 3.1vw, 44px);
+  line-height: 1.06;
   color: var(--ink-strong);
-  max-width: 14em;
+  text-wrap: balance;
 }
+.case-company { font-style: italic; }
 .case-meta {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 8px;
   margin-top: 16px;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 300;
-  color: var(--muted);
-}
-.case-num { color: var(--ink); }
-.case-name::before,
-.case-client::before { content: "·"; margin-right: 8px; }
-
-.lede { color: var(--muted); max-width: 520px; }
-.lede { font-size: 18px; line-height: 28px; }
-
-.cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 8px;
-  font-size: 20px;
-  line-height: 24px;
-  font-weight: 500;
-  color: var(--ink);
-  text-decoration: none;
-}
-a.cta {
-  background-image: linear-gradient(to right, var(--ink) 0 2px, transparent 2px 4px);
-  background-size: 4px 1px;
-  background-position: left bottom;
-  background-repeat: repeat-x;
-}
-a.cta svg { transition: transform var(--dur-short) var(--ease); }
-
-/* Industry tag above each project title */
-.project-tag {
-  display: inline-block;
-  margin: 0 0 16px;
-  padding: 2px 10px;
-  border: 1px solid #D9D6CC;
-  border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 20px;
@@ -428,6 +423,28 @@ a.cta svg { transition: transform var(--dur-short) var(--ease); }
   text-transform: uppercase;
   color: var(--ink-soft);
 }
+
+.lede { color: var(--ink); max-width: 440px; font-size: 15px; line-height: 24px; }
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  align-self: flex-start;
+}
+a.cta {
+  background-image: linear-gradient(to right, var(--ink) 0 2px, transparent 2px 4px);
+  background-size: 4px 1px;
+  background-position: left bottom;
+  background-repeat: repeat-x;
+}
+a.cta svg { width: 16px; height: 16px; transition: transform var(--dur-short) var(--ease); }
 
 /* Stretched link: one real <a href>, whose ::after covers the whole project copy
    (title, description, CTA). Nothing else in the block is clickable, so screen
@@ -722,7 +739,6 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 /* Work below 1681px: the top bar is above, so the hero starts closer to it */
 @media (max-width: 1680px) {
   .view--work { padding: 0 var(--gutter) 80px; }
-  .hero { padding: clamp(40px, 7vh, 96px) 0 clamp(48px, 7vh, 80px); }
   .case { scroll-margin-top: 104px; } /* under the top bar */
 }
 
@@ -736,20 +752,15 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 
 /* Tablet and phone: one column of copy under each image */
 @media (max-width: 1024px) {
-  .cases { gap: 80px; }
-  .case-visual { border-radius: 16px; aspect-ratio: 16 / 10; }
+  .case-visual { aspect-ratio: 16 / 9; padding-top: 32px; }
   .project-image { width: 84%; }
   .project-image--viu { width: 76%; }
   .project-image--volana { width: 84%; }
-  .project-copy { display: block; margin-top: 24px; padding: 0; max-width: 640px; }
+  .project-copy { display: block; padding: 28px 32px 32px; }
   .case-text { display: block; padding-top: 0; }
-  .lede { margin-top: 16px; font-size: 16px; line-height: 24px; }
-  .project-cta { margin-top: 24px; }
-  .cta { font-size: 18px; }
-  .hero-copy { padding-right: 32px; }
-  .hero { grid-template-columns: minmax(0, 1fr) minmax(160px, 200px); }
-  .hero-portrait { padding-left: 24px; }
-  .hero-portrait img { width: min(140px, 100%); }
+  .lede { margin-top: 20px; }
+  .project-cta { margin-top: 20px; }
+  .project-copy .display { font-size: 36px; line-height: 40px; letter-spacing: -0.01em; }
 }
 
 /* Tablet (700–1024px): content sits in a centered 720px column. The side margin grows
@@ -760,38 +771,20 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .topbar { padding-left: 40px; padding-right: 40px; }
   .sidebar { padding-left: 40px; padding-right: 40px; }
   .menu-open .site-footer { left: 40px; }
-  .hero-title { font-size: 48px; line-height: 1.04; }
+  .hero-title { font-size: 52px; }
 }
 
-/* Phone: the portrait goes under the text, next to its caption */
 @media (max-width: 699px) {
-  .hero { display: block; }
-  .hero-copy { padding-right: 0; }
-  .hero-title { font-size: 40px; line-height: 1.04; }
-  .hero-lead { font-size: 18px; line-height: 26px; }
-  .hero-portrait {
-    flex-direction: row;
-    justify-content: flex-start;
-    margin-top: 32px;
-    padding: 24px 0 0;
-    background-image: linear-gradient(to right, var(--divider) 0 1px, transparent 1px 7px);
-    background-size: 7px 1px;
-    background-repeat: repeat-x;
-  }
-  .hero-portrait img { width: 88px; }
-  .hero-portrait figcaption { text-align: left; }
-  .cases { gap: 64px; }
-  .case-visual { aspect-ratio: 4 / 3; border-radius: 12px; }
+  .hero { padding-top: 32px; }
+  .hero-portrait { width: 104px; }
+  .hero-title { font-size: 40px; }
+  .hero-lead { font-size: 17px; line-height: 24px; }
+  .cases { gap: 16px; }
+  .case { border-radius: 16px; }
+  .case-visual { aspect-ratio: 4 / 3; padding-top: 24px; }
   .project-image, .project-image--viu, .project-image--volana { width: 88%; }
-  .project-copy .display { font-size: 36px; line-height: 40px; letter-spacing: -0.01em; }
-}
-
-/* Tablet and small desktop: project titles use the case study title style */
-@media (min-width: 700px) and (max-width: 1024px) {
-  .project-copy .display { font-size: 40px; line-height: 44px; letter-spacing: -0.01em; }
-}
-@media (min-width: 1025px) and (max-width: 1680px) {
-  .project-copy .display { font-size: clamp(40px, 3.8vw, 56px); }
+  .project-copy { padding: 24px 20px 28px; }
+  .project-copy .display { font-size: 30px; line-height: 34px; }
 }
 
 /* Tablet to small desktop (700–1099px): About keeps the desktop
@@ -851,13 +844,8 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 }
 .has-intro .hero.is-playing .intro-w { opacity: 1; transform: none; }
 
-/* "clarity" arrives in the text color, then turns green once the sentence is written */
-.has-intro .hero-key { color: var(--ink-strong); transition: color 800ms var(--ease); }
-.has-intro .hero.is-playing .hero-key { color: var(--accent); transition-delay: var(--key-delay, 3s); }
-
 /* Ended early: everything comes in at once */
 .has-intro .hero.is-fast .intro-w,
-.has-intro .hero.is-fast .hero-key,
 .has-intro .hero.is-fast .hero-portrait { transition-delay: 0ms !important; transition-duration: var(--dur-medium); }
 
 /* Work does not fade in as a view while the intro tells it, nor again when it ends
