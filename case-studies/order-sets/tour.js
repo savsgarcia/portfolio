@@ -1,4 +1,4 @@
-// Feature walkthrough: one screen at a time, like a product tour. A pink hotspot marks where
+// Feature walkthrough: one screen at a time, like a product tour. A green hotspot marks where
 // Dr. Reyes clicks; clicking it (or Next) moves to the next screen, and the note explains
 // what changed. Without JavaScript the steps stay as a numbered list of screens and captions.
 (function () {
@@ -67,7 +67,7 @@
       const hot = document.createElement('button');
       hot.type = 'button';
       hot.className = 'os-tour__hotspot';
-      // A pink touch target with a cursor, like the prototype's
+      // A green touch target with a cursor, like the prototype's
       hot.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l10 6.5-4.4 1L8.2 15z"/></svg>' +
         '<span class="visually-hidden">' + step.dataset.action + ', next step</span>';
       hot.addEventListener('click', () => go(i + 1, true));
