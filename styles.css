@@ -120,9 +120,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   align-items: center;
   gap: 16px;
   padding: 24px clamp(40px, 4.2vw, 80px);
-  background: rgba(255, 254, 251, .92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(255, 254, 251, .97); /* no backdrop blur: it repainted the bar on every scroll frame */
 }
 
 .brand {
@@ -238,8 +236,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     opacity: 0;
     transition: opacity var(--dur-medium) var(--ease), visibility 0s linear var(--dur-medium);
   }
-  /* The bar's blur would make it the containing block of the fixed menu: off while it is open */
-  .menu-open .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
+  .menu-open .topbar { background: var(--bg); }
   .menu-open .menu {
     visibility: visible;
     opacity: 1;
