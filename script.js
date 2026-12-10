@@ -63,15 +63,13 @@
   showView(false);
 })();
 
-/* ---------- Work: the hero's intro, cases that appear on screen, and back from a case study ----------
+/* ---------- Work: back from a case study, and the hero's intro ----------
    First visit of the session to Work (class set in <head>): the portrait appears, then the hero's
    text writes itself in place, word by word, then the menu and the projects appear. Any click, key,
    scroll or touch shows it all at once. Never with reduced motion (the class is never set). */
 (function () {
   'use strict';
   const root = document.documentElement;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cases = Array.from(document.querySelectorAll('.cases .case'));
 
   /* Back to work from a case study: scroll to that project (case-study.js sets from-case) */
   let cameFrom = null;
@@ -80,25 +78,6 @@
   if (back && !document.getElementById('view-work').hidden) {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     back.scrollIntoView({ block: 'start' });
-  }
-
-  /* Card backgrounds drift slowly, each on its own random path, only while on screen */
-  if (!reduced && 'IntersectionObserver' in window) {
-    const rnd = (a, b) => a + Math.random() * (b - a);
-    cases.forEach((c) => {
-      const v = c.querySelector('.case-visual');
-      v.style.setProperty('--drift-dur', rnd(18, 30).toFixed(1) + 's');
-      v.style.setProperty('--drift-delay', '-' + rnd(0, 20).toFixed(1) + 's');
-      [1, 2, 3].forEach((i) => {
-        v.style.setProperty('--drift-x' + i, rnd(-8, 8).toFixed(1) + '%');
-        v.style.setProperty('--drift-y' + i, rnd(-6, 6).toFixed(1) + '%');
-        v.style.setProperty('--drift-r' + i, rnd(-12, 12).toFixed(1) + 'deg');
-      });
-    });
-    const onscreen = new IntersectionObserver((entries) => {
-      entries.forEach((e) => e.target.classList.toggle('is-onscreen', e.isIntersecting));
-    });
-    cases.forEach((c) => onscreen.observe(c));
   }
 
   if (!root.classList.contains('has-intro')) return;
@@ -184,4 +163,50 @@
   };
   // Wait for Fraunces (at most 600ms) so the words don't change font mid-animation
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 600))]).then(start);
+})();
+
+/* ---------- "View case study" cursor (see .case-cursor in styles.css) ----------
+   Over a card that opens a case study, a round label in the card's color follows the mouse.
+   Only with a mouse (hover and a fine pointer); it never reacts to clicks, the card's link does. */
+(function () {
+  'use strict';
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cursor = document.createElement('div');
+  cursor.className = 'case-cursor';
+  cursor.setAttribute('aria-hidden', 'true');
+  cursor.textContent = 'View case study';
+  document.body.appendChild(cursor);
+  document.documentElement.classList.add('has-case-cursor');
+
+  let x = -200, y = -200, cx = x, cy = y, raf = 0, card = null;
+  const place = () => { cursor.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)'; };
+  const follow = () => {
+    // A light trail behind the pointer; straight to it with reduced motion
+    const k = reduced ? 1 : 0.25;
+    cx += (x - cx) * k; cy += (y - cy) * k;
+    place();
+    raf = (Math.abs(x - cx) > 0.3 || Math.abs(y - cy) > 0.3) ? requestAnimationFrame(follow) : 0;
+  };
+  const update = () => {
+    const el = document.elementFromPoint(x, y);
+    const over = el && !el.closest('.live-toggle') ? el.closest('.case') : null;
+    const next = over && over.querySelector('.cta--stretched') ? over : null;
+    if (next !== card) {
+      if (next && !card) { cx = x; cy = y; place(); } // appear where the pointer is
+      card = next;
+      if (card) cursor.style.setProperty('--cursor-bg', getComputedStyle(card).getPropertyValue('--c-cursor'));
+      cursor.classList.toggle('is-on', !!card);
+    }
+    if (card && !raf) raf = requestAnimationFrame(follow);
+  };
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    x = e.clientX; y = e.clientY;
+    update();
+  }, { passive: true });
+  // The page scrolls under a still mouse: check what is under it now
+  window.addEventListener('scroll', () => { if (x > -200) update(); }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { card = null; cursor.classList.remove('is-on'); });
+  window.addEventListener('hashchange', () => { card = null; cursor.classList.remove('is-on'); });
 })();
