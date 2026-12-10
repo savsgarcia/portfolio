@@ -463,14 +463,6 @@ a.cta svg { width: 16px; height: 16px; transition: transform var(--dur-short) va
 .project-copy:hover a.cta svg,
 a.cta:focus-visible svg { transform: translateX(4px); }
 
-/* Each case settles in as it reaches the screen (script.js adds .js-reveal, then .is-in) */
-.js-reveal .case {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity var(--dur-long) var(--ease), transform 600ms var(--ease);
-}
-.js-reveal .case.is-in { opacity: 1; transform: none; }
-.js-reveal .case.is-instant { transition: none; }
 
 /* ---------- Experience ---------- */
 
@@ -842,13 +834,16 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 .has-intro .hero.is-fast .intro-w,
 .has-intro .hero.is-fast .hero-portrait { transition-delay: 0ms !important; transition-duration: var(--dur-medium); }
 
-/* The menu stays out of the way while the intro tells it: only the hero shows, centered on
-   the screen. Once it ends or is skipped (script.js removes intro-chrome), the menu fades in
+/* The menu and the projects stay out of the way while the intro tells it: only the hero shows,
+   centered on the screen. The class is set in the <head>, so nothing flashes before it. Once it
+   ends or is skipped (script.js removes intro-chrome), the menu and the projects fade in
    and, on desktop, the hero glides to its place beside the sidebar. */
 .topbar,
-.site-footer { transition: opacity var(--dur-long) var(--ease); }
+.site-footer,
+.cases { transition: opacity var(--dur-long) var(--ease); }
 .intro-chrome .topbar,
-.intro-chrome .site-footer { opacity: 0; }
+.intro-chrome .site-footer,
+.intro-chrome .cases { opacity: 0; animation: intro-fallback 0s linear 6s forwards; } /* if the script never runs */
 @media (min-width: 1681px) {
   .sidebar { transition: opacity var(--dur-long) var(--ease); }
   .intro-chrome .sidebar { opacity: 0; }

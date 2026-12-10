@@ -65,7 +65,7 @@
 
 /* ---------- Work: the hero's intro, cases that appear on screen, and back from a case study ----------
    First visit of the session to Work (class set in <head>): the portrait appears, then the hero's
-   text writes itself in place, word by word, then the first case appears. Any click, key,
+   text writes itself in place, word by word, then the menu and the projects appear. Any click, key,
    scroll or touch shows it all at once. Never with reduced motion (the class is never set). */
 (function () {
   'use strict';
@@ -80,24 +80,6 @@
   if (back && !document.getElementById('view-work').hidden) {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     back.scrollIntoView({ block: 'start' });
-  }
-
-  /* Cases settle in as they reach the screen. Until the intro ends, they wait for it. */
-  let introRunning = root.classList.contains('has-intro');
-  const waiting = new Set();
-  const show = (el) => el.classList.add('is-in');
-  if (!reduced && 'IntersectionObserver' in window) {
-    root.classList.add('js-reveal');
-    // Cases already on screen when coming back show at once, without moving
-    if (back) cases.forEach((c) => { if (c.getBoundingClientRect().top < innerHeight) c.classList.add('is-in', 'is-instant'); });
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        if (introRunning) waiting.add(e.target); else show(e.target);
-      });
-    }, { rootMargin: '0px 0px -10% 0px' });
-    cases.forEach((c) => { if (!c.classList.contains('is-in')) io.observe(c); });
   }
 
   /* Card backgrounds drift slowly, each on its own random path, only while on screen */
@@ -119,7 +101,7 @@
     cases.forEach((c) => onscreen.observe(c));
   }
 
-  if (!introRunning) return;
+  if (!root.classList.contains('has-intro')) return;
   const hero = document.querySelector('.hero');
   try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
 
@@ -178,11 +160,8 @@
         });
       }
     }
-    introRunning = false;
-    // The menu (sidebar or top bar) comes in once the story is told or skipped
+    // The menu (sidebar or top bar) and the projects come in once the story is told or skipped
     root.classList.remove('intro-chrome');
-    waiting.forEach(show);
-    waiting.clear();
     // The words are already in place: dropping the class changes nothing on screen
     // (intro-done keeps Work from fading in again as a view, until the view changes)
     setTimeout(() => {
