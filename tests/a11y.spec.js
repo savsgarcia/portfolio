@@ -97,8 +97,9 @@ for (const { page: pagePath, hash, name } of targets) {
   });
 }
 
-// Single-page views: the active nav link is marked with aria-current="page".
-for (const hash of HASH_VIEWS['/']) {
+// Single-page views in the menu: the active nav link is marked with aria-current="page".
+// (About still opens at #about but is no longer in the menu.)
+for (const hash of HASH_VIEWS['/'].filter((h) => h !== '#about')) {
   test(`nav marks ${hash} as the current page`, async ({ page }) => {
     await open(page, '/' + hash);
     const toggle = page.locator('.menu-toggle');
@@ -162,7 +163,22 @@ test('the whole first project copy opens its case study (stretched link)', async
   const link = copy.getByRole('link', { name: 'See case study' });
   await expect(link).toHaveAttribute('href', /case-studies\/order-sets\//);
   // Click the middle of the heading like a person would; the link's ::after sits on top of it.
+  await copy.locator('.display').scrollIntoViewIfNeeded();
   const box = await copy.locator('.display').boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page).toHaveURL(/case-studies\/order-sets\/$/);
+});
+
+test('Work has the hero title as its only h1, and every project title as h2', async ({ page }) => {
+  await open(page, '/#work');
+  await expect(page.locator('#view-work h1')).toHaveText('Designing clarity for high-stakes, data-dense software.');
+  await expect(page.locator('#view-work .case h2')).toHaveCount(4);
+  await expect(page.locator('nav a[href="#about"]')).toHaveCount(0);
+});
+
+test('Back to work from a case study scrolls Work to that project', async ({ page }) => {
+  await page.addInitScript(() => { if (location.pathname === '/') sessionStorage.setItem('from-case', 'volana'); });
+  await open(page, '/#work');
+  await expect(page.locator('#case-volana')).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
