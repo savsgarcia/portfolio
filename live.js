@@ -5,7 +5,7 @@
    still. The image keeps its alt text and is what people see with reduced motion or before
    the loop is ready; everything added is aria-hidden.
    Loops pause on hover, on keyboard focus, off screen and with the pause button, and never
-   start with prefers-reduced-motion. Where the panel crops the image, the view pans to
+   start with prefers-reduced-motion. On phones (below 700px) the image stays still. Where the panel crops the image, the view pans to
    follow the action.
    ========================================================== */
 (function () {
@@ -133,7 +133,11 @@
   let userPaused = false; // one choice for every loop on the page
   const players = new Set();
 
+  // On phones Volana's image stays still
+  const phone = matchMedia('(max-width: 699px)');
+
   function mount(img) {
+    if (phone.matches) return;
     const key = (img.className.match(/project-image--([\w-]+)/) || [])[1];
     if (!scenes[key] || img.closest('.live')) return;
     const host = img.parentElement; // .col--visual or .case-visual
@@ -182,7 +186,7 @@
     p.btn.innerHTML = userPaused ? PLAY : PAUSE;
     p.btn.setAttribute('aria-label', 'Pause the animation');
     p.btn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
-    const run = p.ready && p.visible && !p.hover && !p.focus && !userPaused && !document.hidden;
+    const run = p.ready && p.visible && !p.hover && !p.focus && !userPaused && !document.hidden && !phone.matches;
     if (run && !p.raf) { p.last = performance.now(); p.raf = requestAnimationFrame((now) => tick(p, now)); }
     if (!run) stop(p);
     if (p.ready && !p.drawn) { draw(p); p.drawn = true; }
@@ -215,6 +219,7 @@
   }, { threshold: 0.25 });
   document.addEventListener('visibilitychange', () => players.forEach(update));
   window.addEventListener('resize', () => players.forEach((p) => { if (p.ready && !p.raf) draw(p); }));
+  phone.addEventListener('change', () => { players.forEach(update); if (!phone.matches) scan(); });
 
   // Mount now and whenever the Work panel swaps its image (script.js) or the stack is filled
   const scan = () => document.querySelectorAll('.col--visual > img.project-image, .case-visual > img.project-image').forEach(mount);

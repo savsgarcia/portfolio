@@ -353,7 +353,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   --c-pale: color-mix(in srgb, var(--case-color) 45%, #FFFFFF);
   --c-deep: color-mix(in srgb, var(--case-color) 70%, #5C5A50);
   --c-light: var(--case-color);
-  --c-cursor: color-mix(in srgb, var(--case-color) 35%, #1E293B);
   position: relative;
   isolation: isolate;
   scroll-margin-top: 112px; /* under the top bar */
@@ -366,7 +365,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     --c-pale: oklch(0.955 0.022 var(--case-hue));
     --c-light: oklch(0.80 0.06 var(--case-hue));
     --c-deep: oklch(0.66 0.075 var(--case-hue));
-    --c-cursor: oklch(0.40 0.07 var(--case-hue));
   }
 }
 
@@ -703,7 +701,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .hero-lead { font-size: 16px; line-height: 24px; }
   .cases { gap: 16px; }
   .case { border-radius: 16px; }
-  .case-visual { aspect-ratio: 4 / 3; padding-top: 24px; }
+  .case-visual { aspect-ratio: 40 / 21; padding-top: 24px; } /* 30% lower than 4:3, so the text comes sooner; the panel crops the image */
   .project-image, .project-image--viu, .project-image--volana { width: 88%; }
   .project-copy { padding: 24px 20px 28px; }
   .project-copy .display { font-size: 30px; line-height: 34px; }
@@ -845,30 +843,3 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 }
 .live-toggle svg { width: 18px; height: 18px; }
 .live-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* ---------- "View case study" cursor (script.js) ----------
-   Over a card with a case study, on devices with a mouse, a rounded label in the card's own
-   dark shade (--c-cursor) follows the pointer in place of the arrow. Decorative and
-   aria-hidden: the card is a real link, and keyboard focus still shows the focus ring. */
-.case-cursor {
-  position: fixed;
-  left: 0; top: 0;
-  z-index: 50;
-  translate: -50% -50%;
-  padding: 12px 20px;
-  border-radius: 12px;
-  background: var(--cursor-bg, #1E293B);
-  color: #FFFFFF;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  scale: .6;
-  transition: opacity var(--dur-medium) var(--ease), scale var(--dur-medium) var(--ease), background-color var(--dur-medium) var(--ease);
-}
-.case-cursor.is-on { opacity: 1; scale: 1; }
-.has-case-cursor .case:has(.cta--stretched),
-.has-case-cursor .case:has(.cta--stretched) * { cursor: none; }
-.has-case-cursor .case .live-toggle { cursor: pointer; }
