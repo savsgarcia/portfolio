@@ -24,14 +24,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&text=%240123456789%2C.&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <!-- Intro: only on the first visit of the session to Work, and never with reduced motion. Set here so the page never flashes. -->
+  <!-- Intro: the hero's text writes itself in place, only on the first visit of the session to Work (not when coming
+       back from a case study), and never with reduced motion. Set here so the text never flashes. -->
   <script>
     (function () {
       try {
         var h = location.hash;
-        if ((h === '' || h === '#work') && !sessionStorage.getItem('intro-seen') &&
+        if ((h === '' || h === '#work') && !sessionStorage.getItem('intro-seen') && !sessionStorage.getItem('from-case') &&
             !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          document.documentElement.classList.add('has-intro');
+          document.documentElement.classList.add('has-intro', 'intro-chrome');
         }
       } catch (e) {}
     })();
@@ -42,96 +43,107 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Intro (decorative, script.js): the greeting, then the description, then the sectors one by one and where he did it,
-       then the page is revealed. Any click, key, scroll or touch ends it at once. -->
-  <div class="intro" aria-hidden="true">
-    <div class="intro-inner">
-      <p class="intro-hi">Hi, I’m Saúl.</p>
-      <p class="intro-text">I design <em class="intro-key">clarity</em> for high-stakes, data-dense software.</p>
-      <p class="intro-path">Across healthcare, insurance and fintech.</p>
-    </div>
-  </div>
-
   <div class="layout">
     <!-- Site header: top bar (tablet/phone) + sidebar (desktop, or the open menu on smaller screens) -->
     <header class="site-header">
+      <!-- One bar: the name, the menu (Work, Experience) and the contact links. Below 1025px the menu
+           and contact links move into the hamburger menu, with the contact links at its bottom. -->
       <div class="topbar">
-        <a class="brand brand--compact" href="#work">
-          <span class="brand-name">saúl garcía</span>
-          <span class="brand-role">Product designer</span>
-        </a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">
+        <a class="brand" href="#work"><span class="brand-name">saúl garcía</span></a>
+        <div class="menu" id="site-menu">
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#work" data-view="work" data-umami-event="Nav" data-umami-event-view="work">Work</a>
+            <a class="nav-link" href="#experience" data-view="experience" data-umami-event="Nav" data-umami-event-view="experience">Experience</a>
+          </nav>
+          <div class="contact">
+            <a class="contact-link" data-umami-event="Email" href="mailto:saulgarciavital@gmail.com">saulgarciavital@gmail.com</a>
+            <a class="contact-link contact-link--underline" data-umami-event="LinkedIn" href="https://www.linkedin.com/in/saul-garc%C3%ADa-9406a298" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="contact-link contact-link--underline" data-umami-event="Resume" data-umami-event-lang="en" href="assets/cv/Saul-Garcia-Product-Designer-CV-EN.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+          </div>
+        </div>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
           <svg class="icon-open" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
           <svg class="icon-close" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
           <span class="menu-toggle-label">menu</span>
         </button>
       </div>
-
-      <div class="sidebar" id="sidebar">
-        <a class="brand" href="#work">
-          <span class="brand-name">saúl garcía</span>
-          <span class="brand-role">Product designer</span>
-        </a>
-
-        <nav class="nav" aria-label="Main">
-          <a class="nav-link" href="#work" data-view="work" data-umami-event="Nav" data-umami-event-view="work">Work</a>
-          <a class="nav-link" href="#experience" data-view="experience" data-umami-event="Nav" data-umami-event-view="experience">Experience</a>
-          <a class="nav-link" href="#about" data-view="about" data-umami-event="Nav" data-umami-event-view="about">About</a>
-        </nav>
-
-        <div class="contact">
-          <p class="status"><span class="status-dot" aria-hidden="true"></span>I’m available for work</p>
-          <p class="contact-title">Let’s get in touch</p>
-          <a class="contact-link" data-umami-event="Email" href="mailto:saulgarciavital@gmail.com">saulgarciavital@gmail.com</a>
-          <a class="contact-link contact-link--underline" data-umami-event="LinkedIn" href="https://www.linkedin.com/in/saul-garc%C3%ADa-9406a298" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="contact-link contact-link--underline" data-umami-event="Resume" data-umami-event-lang="en" href="assets/cv/Saul-Garcia-Product-Designer-CV-EN.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
-        </div>
-      </div>
     </header>
 
     <main id="main" class="main" tabindex="-1">
 
-      <!-- WORK -->
+      <!-- WORK: the value proposition, then every project one below the other -->
       <section class="view view--work" id="view-work" data-view="work" aria-label="Work">
-        <h1 class="visually-hidden">Work</h1>
-        <div class="col col--projects">
-          <div class="projects" role="tablist" aria-label="Projects" aria-orientation="vertical">
-            <button class="project-tab" role="tab" id="tab-order-sets" aria-controls="panel-project" aria-selected="true" data-project="order-sets" data-umami-event="Project tab" data-umami-event-project="order-sets">
-              <span class="project-tab-num" aria-hidden="true">01</span><span class="project-tab-title">Order sets</span>
-              <span class="project-tab-client">Oracle · Healthcare</span>
-            </button>
-            <button class="project-tab" role="tab" id="tab-viu" aria-controls="panel-project" aria-selected="false" tabindex="-1" data-project="viu" data-umami-event="Project tab" data-umami-event-project="viu">
-              <span class="project-tab-num" aria-hidden="true">02</span><span class="project-tab-title">Insurance profile</span>
-              <span class="project-tab-client">VIU by HUB · Insurance</span>
-            </button>
-            <button class="project-tab" role="tab" id="tab-volana" aria-controls="panel-project" aria-selected="false" tabindex="-1" data-project="volana" data-umami-event="Project tab" data-umami-event-project="volana">
-              <span class="project-tab-num" aria-hidden="true">03</span><span class="project-tab-title">Cash loans app</span>
-              <span class="project-tab-client">Volana · Fintech</span>
-            </button>
-            <button class="project-tab" role="tab" id="tab-order-entry" aria-controls="panel-project" aria-selected="false" tabindex="-1" data-project="order-entry" data-umami-event="Project tab" data-umami-event-project="order-entry">
-              <span class="project-tab-num" aria-hidden="true">04</span><span class="project-tab-title">AI-assisted order entry</span>
-              <span class="project-tab-client">Oracle · Healthcare</span>
-            </button>
+        <!-- Hero. On the first visit of the session its text writes itself in place (script.js, .has-intro) -->
+        <div class="hero">
+          <img class="hero-portrait" src="assets/img/saul.webp" width="404" height="404" alt="Portrait of Saul García">
+          <div class="hero-copy">
+            <h1 class="hero-title">Designing <em class="hero-key">clarity</em> for high-stakes, data-dense software</h1>
+            <p class="hero-lead">Principal Product Designer with 8+ years untangling mission-critical systems across healthcare, insurance, and fintech.</p>
           </div>
         </div>
 
-        <div class="col col--text" id="panel-project" role="tabpanel" aria-labelledby="tab-order-sets">
-          <div class="project-copy">
-            <p class="project-tag" data-field="tag">Healthcare</p>
-            <h2 class="display" data-field="title">How Dr. Reyes planned a chemo cycle without decoding it</h2>
-            <p class="lede" data-field="description">Designing oncology regimens and the day of treatment for a new EHR, inside a build that was already under way.</p>
-            <p class="project-cta" data-field="cta">
-              <a class="cta cta--stretched" href="case-studies/order-sets/" data-umami-event="See case study" data-umami-event-project="order-sets">See case study <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
-            </p>
-          </div>
+        <div class="cases">
+          <article class="case" id="case-order-sets" data-project="order-sets" style="--case-color:#DCC3D2; --case-hue:341">
+            <div class="case-visual">
+              <img class="project-image project-image--order-sets" src="assets/img/order-sets.webp" width="2400" height="1350" alt="Cycle 1 of 4 of a lung cancer regimen: the patient summary on the left, pre-medication and treatment orders with an estimated time for each on Day 1.">
+            </div>
+            <div class="project-copy">
+              <div class="case-head">
+                <h2 class="display"><em class="case-company">Oracle</em> — How Dr. Reyes planned a chemo cycle without decoding it.</h2>
+                <p class="case-meta">Healthcare, Principal UX designer</p>
+              </div>
+              <div class="case-text">
+                <p class="lede">Designing oncology regimens and the day of treatment for a new EHR, inside a build that was already under way.</p>
+                <p class="project-cta"><a class="cta cta--stretched" href="case-studies/order-sets/" data-umami-event="See case study" data-umami-event-project="order-sets">See case study <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a></p>
+              </div>
+            </div>
+          </article>
+          <article class="case" id="case-viu" data-project="viu" style="--case-color:#F8F5EC; --case-hue:92">
+            <div class="case-visual">
+              <img class="project-image project-image--viu" src="assets/img/viu.webp" width="1986" height="1614" alt="VIU by HUB account screen: a personal dashboard greeting Frankie with all their policies and recommended coverage.">
+            </div>
+            <div class="project-copy">
+              <div class="case-head">
+                <h2 class="display"><em class="case-company">VIU</em> — How Frankie found clarity, and a better way to renew.</h2>
+                <p class="case-meta">Insurance, Senior UX designer</p>
+              </div>
+              <div class="case-text">
+                <p class="lede">Designing VIU’s account space, where every policy lives in one place and HUB can help before each renewal.</p>
+                <p class="project-cta"><a class="cta cta--stretched" href="case-studies/viu/" data-umami-event="See case study" data-umami-event-project="viu">See case study <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a></p>
+              </div>
+            </div>
+          </article>
+          <article class="case" id="case-volana" data-project="volana" style="--case-color:#DDE0FC; --case-hue:281">
+            <div class="case-visual">
+              <img class="project-image project-image--volana" src="assets/img/volana.webp" width="1920" height="1232" alt="Three Volana screens: the borrower’s wallet with the next payment, offering a loan to a trusted member, and rating a member when a loan closes.">
+            </div>
+            <div class="project-copy">
+              <div class="case-head">
+                <h2 class="display"><em class="case-company">Volana</em> — How Julieta stopped carrying her circle’s cash across town.</h2>
+                <p class="case-meta">Fintech, Lead UI designer</p>
+              </div>
+              <div class="case-text">
+                <p class="lede">Designing an app so people who lived on cash could sign up, track and pay their loans without a trip to the branch.</p>
+                <p class="project-cta"><a class="cta cta--stretched" href="case-studies/volana/" data-umami-event="See case study" data-umami-event-project="volana">See case study <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a></p>
+              </div>
+            </div>
+          </article>
+          <article class="case" id="case-order-entry" data-project="order-entry" style="--case-color:#DCE8E1; --case-hue:161">
+            <div class="case-visual">
+              <img class="project-image project-image--order-entry" src="assets/img/order-entry.webp" width="1372" height="784" alt="AI assistant panel inside an EHR suggesting a lisinopril order ready for review, with relevant chart context.">
+            </div>
+            <div class="project-copy">
+              <div class="case-head">
+                <h2 class="display"><em class="case-company">Oracle</em> — How Dr. Haven got help ordering, only when he asked for it.</h2>
+                <p class="case-meta">Healthcare, Principal UX designer</p>
+              </div>
+              <div class="case-text">
+                <p class="lede">Designing AI-assisted order entry for an EHR: when the assistant helps, and when it steps aside.</p>
+                <p class="project-cta"><span class="cta cta--locked">Available on request · NDA <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z"/></svg></span></p>
+              </div>
+            </div>
+          </article>
         </div>
-
-        <div class="col col--visual" data-field="visual" style="--panel-bg:#DCC3D2">
-          <img class="project-image project-image--order-sets" src="assets/img/order-sets.webp" width="2400" height="1350" alt="Cycle 1 of 4 of a lung cancer regimen: the patient summary on the left, pre-medication and treatment orders with an estimated time for each on Day 1.">
-        </div>
-
-        <!-- Tablet/phone: all use cases stacked (filled by script.js) -->
-        <div class="work-stack" id="work-stack"></div>
       </section>
 
       <!-- EXPERIENCE -->
@@ -174,6 +186,42 @@
             </div>
             <p class="job-desc">Designed SaaS products for early-stage startups, including a market research platform with data-dense results, to help clients get insights faster.</p>
           </li>
+          <li class="job">
+            <div class="job-company">
+              <span class="job-name">Grow Mobility</span>
+              <span class="job-dates">Dec 2019 - Jun 2020</span>
+            </div>
+            <div class="job-role">
+              <span class="job-dot" aria-hidden="true"></span>
+              <h2 class="job-title">Product designer</h2>
+              <p class="job-meta">Fintech - MX &amp; Brazil</p>
+            </div>
+            <p class="job-desc">Designed payment and microloan application flows for young people without a bank account, to increase credit adoption while meeting financial regulations.</p>
+          </li>
+          <li class="job">
+            <div class="job-company">
+              <span class="job-name">Medá</span>
+              <span class="job-dates">Feb 2019 - Dec 2019</span>
+            </div>
+            <div class="job-role">
+              <span class="job-dot" aria-hidden="true"></span>
+              <h2 class="job-title">Lead UI designer</h2>
+              <p class="job-meta">Fintech - MX</p>
+            </div>
+            <p class="job-desc">Designed two fintech products, from ideation workshops to the team’s design backlog, to increase user activation and transaction volume.</p>
+          </li>
+          <li class="job">
+            <div class="job-company">
+              <span class="job-name">BBVA Mexico</span>
+              <span class="job-dates">Jun 2018 - Feb 2019</span>
+            </div>
+            <div class="job-role">
+              <span class="job-dot" aria-hidden="true"></span>
+              <h2 class="job-title">UI designer</h2>
+              <p class="job-meta">Banking - Mexico City (Contractor via Gesfor)</p>
+            </div>
+            <p class="job-desc">Researched the private banking website after an architecture and UI update left some clients struggling, mapping their needs and how they paid for services, taxes in particular. Also designed the cardless QR withdrawal flow for ATMs.</p>
+          </li>
         </ol>
         <!-- Tablet and phone only: on desktop LinkedIn is always in the sidebar -->
         <p class="experience-more">
@@ -181,7 +229,7 @@
         </p>
       </section>
 
-      <!-- ABOUT -->
+      <!-- ABOUT: no longer in the menu; still opens at #about -->
       <section class="view view--about" id="view-about" data-view="about" aria-label="About" hidden>
         <div class="about-copy">
           <h1 class="display">Designing clarity for high-stakes, data-dense software.</h1>

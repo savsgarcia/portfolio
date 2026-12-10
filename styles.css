@@ -36,7 +36,7 @@
   --c2: clamp(256px, 17.3vw, 332px);
   --c3: clamp(330px, 23.9vw, 459px);
   --c3-exp: 288px; /* longest line in the role column (~239px) + 24px padding each side */
-  --top: clamp(132px, 29.5vh, 320px);
+  --top: 96px; /* space above Experience and About, under the top bar */
 
   /* Dotted divider (1px dot, 6px gap) */
   --dots: linear-gradient(to bottom, var(--divider) 0 1px, transparent 1px 7px);
@@ -101,77 +101,65 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 
 /* ==========================================================
-   Desktop layout
+   Header: one bar across the top
+   From 1025px: the name, the menu (Work, Experience) and the contact links on the right.
+   Below 1025px: the name and a hamburger button; the menu opens full screen with the
+   contact links at its bottom.
    ========================================================== */
 
-.topbar { display: none; }
-
-/* Header wrapper exists for the landmark only; its children lay out in .layout */
+/* Header wrapper exists for the landmark only */
 .site-header { display: contents; }
 
-.layout {
-  display: grid;
-  grid-template-columns: var(--side) 1fr;
-  padding-left: var(--gutter);
-  min-height: 100vh;
-  min-height: 100dvh;
-}
+.layout { min-height: 100vh; min-height: 100dvh; }
 
-/* ---------- Sidebar ---------- */
-
-.sidebar {
+.topbar {
   position: sticky;
   top: 0;
-  height: 100vh;
-  height: 100dvh;
+  z-index: 30;
   display: flex;
-  flex-direction: column;
-  /* 40px above the name; bottom leaves room for the footer (24px gap + 24px line + 40px) */
-  padding: 40px 24px 88px;
-  background-image: var(--dots);
-  background-size: 1px 7px;
-  background-position: right top;
-  background-repeat: repeat-y;
+  align-items: center;
+  gap: 16px;
+  padding: 24px clamp(40px, 4.2vw, 80px);
+  background: rgba(255, 254, 251, .97); /* no backdrop blur: it repainted the bar on every scroll frame */
 }
 
 .brand {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex: none;
   text-decoration: none;
-  align-self: flex-start;
 }
 .brand-name {
+  display: block;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 32px;
+  font-size: 30px;
   line-height: 32px;
   letter-spacing: -0.02em;
   font-variation-settings: "opsz" 32;
+  white-space: nowrap;
 }
-.brand-role {
-  font-size: 14px;
-  line-height: 18px;
+
+.menu {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-left: clamp(48px, 6.4vw, 120px);
 }
 
 .nav {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: calc(var(--top) - 94px); /* 40px padding + the name (32px) and role (4px gap + 18px): the first link lines up with the Work tabs */
+  align-items: center;
+  gap: 24px;
 }
 .nav-link {
   position: relative;
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: 28px;
-  line-height: 32px;
-  padding-bottom: 8px;
-  color: var(--faint);
+  padding: 8px 4px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--ink);
   text-decoration: none;
-  font-variation-settings: "opsz" 48;
-  transition: color var(--dur-short) var(--ease);
 }
 .nav-link::after {
   content: "";
@@ -183,66 +171,100 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   transform-origin: left;
   transition: transform var(--dur-medium) var(--ease);
 }
-.nav-link:hover { color: var(--ink); }
-.nav-link[aria-current="page"] { color: var(--ink); }
+.nav-link:hover::after { transform: scaleX(.4); }
 .nav-link[aria-current="page"]::after { transform: scaleX(1); }
 
 .contact {
-  margin-top: auto;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.status {
-  display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 24px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--ink-strong);
-}
-.status-dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.contact-title {
-  margin-top: 8px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 24px;
-  line-height: 32px;
-  white-space: nowrap;
-  font-variation-settings: "opsz" 28;
 }
 .contact-link {
-  margin-top: 8px;
   font-size: 14px;
   line-height: 22px;
   color: var(--ink-soft);
   text-decoration: none;
+  white-space: nowrap;
 }
-.contact-link + .contact-link { margin-top: 8px; }
 .contact-link:hover,
 .contact-link--underline { text-decoration: underline; text-underline-offset: 3px; }
 
-.site-footer {
-  /* Shown at the bottom of the sidebar: 40px from the bottom, like the name from the top */
-  position: fixed;
-  left: 24px;
-  bottom: 40px;
-  z-index: 5;
-}
+.menu-toggle { display: none; }
+
+/* Footer: "Last update", at the end of the page */
+.site-footer { padding: 0 clamp(40px, 4.2vw, 80px) 32px; }
 .last-update {
   font-size: 12px;
   line-height: 24px;
   font-weight: 300;
   letter-spacing: 0.04em;
   color: var(--ink-strong);
+}
+
+/* Below 1025px: the hamburger menu */
+@media (max-width: 1024px) {
+  body.menu-open { overflow: hidden; }
+  .topbar { justify-content: space-between; padding: 20px var(--gutter); }
+  .brand-name { font-size: 22.3px; line-height: 22px; }
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    font-weight: 500;
+    font-size: 16px;
+  }
+  .menu-toggle .icon-close { display: none; }
+  .menu-open .menu-toggle .icon-open { display: none; }
+  .menu-open .menu-toggle .icon-close { display: block; }
+
+  /* The menu opens full screen under the bar: big links at the top, contact links at the bottom */
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    margin: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    /* bottom leaves room for the footer: 24px gap + 24px line + 20px */
+    padding: 104px var(--gutter) 68px;
+    background: var(--bg);
+    overflow-y: auto;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--dur-medium) var(--ease), visibility 0s linear var(--dur-medium);
+  }
+  .menu-open .topbar { background: var(--bg); }
+  .menu-open .menu {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity var(--dur-medium) var(--ease);
+  }
+  .nav { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12vh; }
+  .nav-link {
+    padding: 0 0 8px;
+    font-size: 40px;
+    line-height: 48px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--faint);
+  }
+  .nav-link:hover, .nav-link[aria-current="page"] { color: var(--ink); }
+  .nav-link:hover::after { transform: scaleX(0); }
+  .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+  .contact { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: auto; padding-top: 48px; }
+
+  /* Footer at the end of the page; while the menu is open it shows at the menu's bottom */
+  .site-footer { padding: 0 var(--gutter) 20px; }
+  .menu-open .site-footer {
+    position: fixed;
+    left: var(--gutter);
+    bottom: 20px;
+    z-index: 35;
+    padding: 0;
+  }
 }
 
 /* ---------- Views ---------- */
@@ -263,124 +285,129 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   to   { opacity: 1; transform: none; }
 }
 
-/* ---------- Work ---------- */
+/* ---------- Work ----------
+   The hero (portrait, value proposition), then the four projects one below the other as cards,
+   in the case studies' 1040px content column. Every card takes its shades from one color
+   (--case-color on the article) through the same formula, so all four are equally pale. */
 
-.view--work {
-  display: grid;
-  grid-template-columns: var(--c2) var(--c3) 1fr;
-}
+.view--work { padding: 0 40px 120px; }
 
-/* Desktop (1100px+): image panel takes 40% (50% from 1600px) of the viewport width.
-   The project list sits above the intro, full width with 40px margins. */
-@media (min-width: 1681px) {
-  .view--work {
-    grid-template-columns: minmax(0, 1fr) 50vw;
-    grid-template-rows: auto 1fr;
-  }
-  .view--work .col--projects { grid-column: 1; grid-row: 1; padding: var(--top) 40px 0; }
-  .view--work .col--text { grid-column: 1; grid-row: 2; padding: 48px 40px 40px; }
-  .view--work .col--visual { grid-column: 2; grid-row: 1 / -1; }
-  /* One row of tabs: each column takes its title's width, and long titles wrap when the row is tight */
-  .view--work .projects { display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: start; align-items: stretch; gap: 8px 32px; }
-  .view--work .project-tab { padding-top: 0; }
-  .view--work .project-tab-title { white-space: normal; }
-  .view--work .project-copy { max-width: none; }
-  .project-copy .display { font-size: clamp(40px, 3.75vw, 60px); line-height: 1.04; text-wrap: balance; }
-  .project-copy .lede { max-width: 580px; }
-}
-/* Desktop (1100px and up): one fluid scale instead of a jump at 1600px. The title grows with the
-   window's width and is held back by its height, so it reaches the design's 96px only on large
-   screens and stays within the window on shorter laptops. */
-@media (min-width: 1681px) {
-  .project-copy .display { font-size: clamp(40px, min(4vw, 6.8vh), 96px); line-height: 1.02; }
-}
+.hero,
+.cases { width: 100%; max-width: 1040px; margin-inline: auto; }
 
-.col--projects { padding: calc(var(--top) - 24px) 16px 40px clamp(24px, 2.1vw, 40px); }
-
-.projects {
+.hero {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: center;
+  text-align: center;
+  /* Spaces follow the window's height, so the first project always shows below */
+  padding: clamp(16px, 5vh, 72px) 0 clamp(32px, 6vh, 72px);
 }
-
-.project-tab {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 24px 0 6px;
-  border-bottom: 2px solid transparent;
-  text-align: left;
-  color: var(--muted);
-  transition: color var(--dur-short) var(--ease), border-color var(--dur-medium) var(--ease);
+.hero-portrait {
+  width: clamp(88px, min(9vw, 15vh), 160px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
 }
-.project-tab-num {
-  margin-bottom: 8px;
+.hero-copy { margin-top: clamp(16px, 2.5vh, 24px); }
+.hero-title {
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: 24px;
-  line-height: 20px;
-  font-variation-settings: "opsz" 24;
-  color: var(--num-idle);
-  transition: color var(--dur-short) var(--ease);
+  font-size: clamp(40px, min(4.4vw, 8vh), 80px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 72;
+  color: var(--ink-strong);
+  text-wrap: balance;
+  max-width: 10em;
+  margin-inline: auto;
 }
-.project-tab[aria-selected="true"] .project-tab-num { color: var(--ink); }
-.project-tab-title {
-  font-family: var(--font-sans);
-  font-weight: 300;
-  font-size: 14px;
-  line-height: 22px;
-}
-.project-tab-client { font-size: 14px; font-weight: 300; line-height: 22px; }
-.project-tab:hover { color: var(--ink); }
-.project-tab[aria-selected="true"] {
-  color: var(--ink);
-  border-bottom-color: var(--accent);
+/* "clarity" in italic and the green accent (large text: 3:1 is enough) */
+.hero-key { font-style: italic; color: var(--accent); }
+.hero-lead {
+  margin: clamp(16px, 2.5vh, 24px) auto 0;
+  max-width: 600px;
+  font-size: 18px;
+  line-height: 27px;
+  font-weight: 400;
+  color: var(--ink-strong);
+  text-wrap: balance;
 }
 
-.col--text { padding: calc(var(--top) - 7px) 40px 40px; }
+/* ---------- Project cards ---------- */
 
-.project-copy { transition: opacity var(--dur-medium) var(--ease), transform var(--dur-medium) var(--ease); }
-.is-switching .project-copy,
-.is-switching .project-image { opacity: 0; transform: translateY(6px); }
+.cases {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
 
-.lede {
+.case {
+  /* One formula for every project: the same lightness and chroma in OKLCH, only the hue changes
+     (--case-hue: the OKLCH hue of the project's color, --case-color). Fallback first. */
+  --c-pale: color-mix(in srgb, var(--case-color) 45%, #FFFFFF);
+  --c-deep: color-mix(in srgb, var(--case-color) 70%, #5C5A50);
+  --c-light: var(--case-color);
+  position: relative;
+  isolation: isolate;
+  scroll-margin-top: 112px; /* under the top bar */
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--c-pale);
+}
+@supports (color: oklch(0.5 0.1 100)) {
+  .case {
+    --c-pale: oklch(0.955 0.022 var(--case-hue));
+    --c-light: oklch(0.80 0.06 var(--case-hue));
+    --c-deep: oklch(0.66 0.075 var(--case-hue));
+  }
+}
+
+/* Image panel: the card's pale shade at the top, the project's color at the bottom, with soft
+   light in the same colors. All static: one background, no extra layers.
+   The image sits centered near the top; the panel crops it at the bottom. */
+.case-visual {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2.6 / 1;
+  padding-top: 40px;
+  background:
+    radial-gradient(40% 55% at 22% 95%, color-mix(in srgb, var(--c-light) 70%, transparent) 0%, transparent 70%),
+    radial-gradient(36% 50% at 80% 90%, color-mix(in srgb, var(--c-light) 55%, transparent) 0%, transparent 70%),
+    linear-gradient(to bottom, var(--c-pale) 0%, color-mix(in srgb, var(--c-pale) 45%, var(--c-deep)) 50%, var(--c-deep) 100%);
+}
+
+.project-image {
+  position: relative;
+  display: block;
+  width: 76%;
+  max-width: none;
+  height: auto;
+  margin: 0 auto;
+}
+.project-image--viu { width: 64%; }
+.project-image--volana { width: 66%; }
+
+/* Copy under the image, on the pale shade */
+.project-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 56px;
+  padding: 32px 40px 40px;
+}
+.case-head { min-width: 0; }
+.case-text { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding-top: 6px; }
+
+.project-copy .display {
+  font-size: clamp(32px, 3.1vw, 44px);
+  line-height: 1.06;
+  color: var(--ink-strong);
+  text-wrap: balance;
+}
+.case-company { font-style: italic; }
+.case-meta {
   margin-top: 16px;
-  color: var(--muted);
-}
-
-.project-cta { margin-top: 24px; }
-
-.cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 8px;
-  font-size: 20px;
-  line-height: 24px;
-  font-weight: 500;
-  color: var(--ink);
-  text-decoration: none;
-}
-a.cta {
-  background-image: linear-gradient(to right, var(--ink) 0 2px, transparent 2px 4px);
-  background-size: 4px 1px;
-  background-position: left bottom;
-  background-repeat: repeat-x;
-}
-a.cta svg { transition: transform var(--dur-short) var(--ease); }
-
-/* Stretched link: one real <a href>, whose ::after covers the whole project copy
-   (title, description, CTA). Nothing else in the block is clickable, so screen
-   readers announce only the link; the heading and text read as normal content. */
-.project-copy { position: relative; }
-/* Industry tag above each project title */
-.project-tag {
-  display: inline-block;
-  margin: 0 0 16px;
-  padding: 2px 10px;
-  border: 1px solid #D9D6CC;
-  border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 20px;
@@ -388,6 +415,32 @@ a.cta svg { transition: transform var(--dur-short) var(--ease); }
   text-transform: uppercase;
   color: var(--ink-soft);
 }
+
+.lede { color: var(--ink); max-width: 440px; font-size: 15px; line-height: 24px; }
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  align-self: flex-start;
+}
+a.cta {
+  background-image: linear-gradient(to right, var(--ink) 0 2px, transparent 2px 4px);
+  background-size: 4px 1px;
+  background-position: left bottom;
+  background-repeat: repeat-x;
+}
+a.cta svg { width: 16px; height: 16px; transition: transform var(--dur-short) var(--ease); }
+
+/* Stretched link: one real <a href>, whose ::after covers the whole card (image, title,
+   description, CTA). Nothing else in the block is clickable, so screen
+   readers announce only the link; the heading and text read as normal content. */
 .cta--stretched::after {
   content: "";
   position: absolute;
@@ -403,62 +456,45 @@ a.cta svg { transition: transform var(--dur-short) var(--ease); }
   text-decoration-color: transparent;
   transition: text-decoration-color var(--dur-short) var(--ease);
 }
-.project-copy:has(.cta--stretched):hover .display,
-.project-copy:has(.cta--stretched:focus-visible) .display { text-decoration-color: currentColor; }
-.project-copy:hover a.cta svg,
+.case:has(.cta--stretched):hover .display,
+.case:has(.cta--stretched:focus-visible) .display { text-decoration-color: currentColor; }
+.case:hover a.cta svg,
 a.cta:focus-visible svg { transform: translateX(4px); }
 
-.col--visual {
-  position: relative;
-  overflow: hidden;
-  background: var(--panel-bg, #F8F5EC);
-  transition: background-color var(--dur-long) var(--ease);
-}
-
-.project-image {
-  position: absolute;
-  top: calc(var(--top) - 3px);
-  /* All images start where the centered order-entry image starts.
-     Each one subtracts its own transparent edge so the visible edges line up. */
-  --img-start: 8.86%;
-  left: var(--img-start);
-  max-width: none;
-  height: auto;
-  transition: opacity var(--dur-medium) var(--ease), transform var(--dur-medium) var(--ease);
-}
-.project-image--viu { width: 120%; left: calc(var(--img-start) - 0.97%); }
-.project-image--order-entry {
-  left: 8%; /* centered: (100% - 84%) / 2 */
-  width: 84%;
-}
-.project-image--order-sets { width: 186%; left: calc(var(--img-start) - 0.93%); }
-.project-image--volana { width: 150%; left: var(--img-start); }
 
 /* ---------- Experience ---------- */
 
+/* Centered in the same 1040px column as Work; the two dotted lines run the full height */
 .view--experience {
+  --exp-c1: 260px; /* company and dates */
   display: flex;
   flex-direction: column;
-  background-image: var(--dots), var(--dots);
-  background-size: 1px 7px;
-  background-repeat: repeat-y;
-  background-position:
-    calc(var(--c2) - 1px) 0,
-    calc(var(--c2) + var(--c3-exp) - 1px) 0;
+  align-items: center;
+  padding: 0 40px;
 }
 
 .timeline {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
   display: flex;
   flex-direction: column;
   gap: 96px;
   padding-top: calc(var(--top) - 10px);
+  padding-bottom: 120px;
+  background-image: var(--dots), var(--dots);
+  background-size: 1px 7px;
+  background-repeat: repeat-y;
+  background-position:
+    calc(var(--exp-c1) - 1px) 0,
+    calc(var(--exp-c1) + var(--c3-exp) - 1px) 0;
 }
 
 .experience-more { display: none; }
 
 .job {
   display: grid;
-  grid-template-columns: var(--c2) var(--c3-exp) minmax(0, 1fr);
+  grid-template-columns: var(--exp-c1) var(--c3-exp) minmax(0, 1fr);
 }
 
 .job-company {
@@ -563,123 +599,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 @media (max-width: 1680px) {
   :root { --gutter: 20px; }
 
-  body.menu-open { overflow: hidden; }
-
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 20px var(--gutter);
-    background: rgba(255, 254, 251, .92);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  .menu-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 44px;
-    font-weight: 500;
-    font-size: 16px;
-  }
-  .menu-toggle .icon-close { display: none; }
-  .menu-open .menu-toggle .icon-open { display: none; }
-  .menu-open .menu-toggle .icon-close { display: block; }
-
-  .brand--compact { align-items: flex-start; align-self: center; text-align: left; }
-  .brand--compact .brand-name { font-size: 22.3px; line-height: 22px; } /* as wide as "Product designer" below */
-  .brand--compact .brand-role { font-size: 13px; }
-
-  .layout {
-    display: block;
-    padding-left: 0;
-    min-height: 0;
-  }
-
-  /* Sidebar becomes a full-screen menu */
-  .sidebar {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    height: auto;
-    /* bottom leaves room for the footer: 24px gap + 24px line + 20px */
-    padding: 104px var(--gutter) 68px;
-    background: var(--bg);
-    overflow-y: auto;
-    visibility: hidden;
-    opacity: 0;
-    transition: opacity var(--dur-medium) var(--ease), visibility 0s linear var(--dur-medium);
-  }
-  .menu-open .sidebar {
-    visibility: visible;
-    opacity: 1;
-    transition: opacity var(--dur-medium) var(--ease);
-  }
-  .sidebar > .brand { display: none; }
-  .nav { margin-top: 12vh; padding-left: 0; }
-  .nav-link { font-size: 48px; line-height: 48px; }
-  .contact { margin-top: auto; padding-top: 48px; }
-  /* Footer sits at the end of the page; while the menu is open it shows at the menu's bottom */
-  .site-footer {
-    position: static;
-    padding: 0 var(--gutter) 20px;
-  }
-  .menu-open .site-footer {
-    position: fixed;
-    left: var(--gutter);
-    bottom: 20px;
-    z-index: 25;
-    padding: 0;
-  }
-
   .view { min-height: 0; }
-
-  /* Work */
-  .view--work { display: block; }
-
-  .col--projects {
-    padding: 8px 0 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .col--projects::-webkit-scrollbar { display: none; }
-  .projects {
-    flex-direction: row;
-    gap: 24px;
-    padding: 0 var(--gutter);
-    width: max-content;
-  }
-  .project-tab { padding-top: 8px; }
-  .project-tab-title { white-space: nowrap; }
-  .project-tab-client { font-size: 14px; }
-
-  .col--text { padding: 40px var(--gutter) 40px; max-width: 640px; }
-  .display { font-size: clamp(34px, 8.5vw, 48px); line-height: 1.06; }
-  .project-cta { margin-top: 24px; }
-  .cta { font-size: 18px; }
-
-  /* Image fits the panel, centered, with 32px margins */
-  .col--visual {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 32px;
-  }
-  .project-image,
-  .project-image--viu,
-  .project-image--order-entry,
-  .project-image--order-sets,
-  .project-image--volana {
-    position: static;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-  }
 
   /* Experience */
   .view--experience {
@@ -688,6 +608,8 @@ a.cta:focus-visible svg { transform: translateX(4px); }
     padding: 24px var(--gutter) 64px;
   }
   .timeline {
+    max-width: 584px; /* the 560px jobs + the 24px to the dotted line, centered */
+    margin-inline: auto;
     gap: 40px;
     padding: 16px 0 0 24px;
     background-image: var(--dots);
@@ -716,7 +638,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .job-dot { left: -28px; top: 8px; }
   .job-desc { padding: 0; margin-top: 4px; }
   /* Link to the full experience, below the last job, aligned with the job text */
-  .experience-more { display: block; margin-top: 48px; padding-left: 24px; }
+  .experience-more { display: block; max-width: 584px; margin: 48px auto 0; padding-left: 24px; }
   .experience-more .cta { font-size: 16px; line-height: 24px; }
   .experience-more a.cta:hover svg,
   .experience-more a.cta:focus-visible svg { transform: translate(2px, -2px); }
@@ -734,148 +656,51 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .about-photo img { width: 140px; height: 140px; }
 }
 
-/* Stacked use cases: only on tablet/phone */
-.work-stack { display: none; }
-
+/* Work below 1681px: the top bar is above, so the hero starts closer to it */
 @media (max-width: 1680px) {
-  .view--work > .col--projects,
-  .view--work > .col--text,
-  .view--work > .col--visual { display: none; }
+  .view--work { padding: 0 var(--gutter) 80px; }
 
-  .work-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 40px; /* 40px after each use case */
-    padding: 4px 0 64px; /* + the top bar's 20px bottom padding = 24px visible gap */
-  }
-  .case .project-copy { padding: 0 var(--gutter); max-width: 640px; }
-  /* One line: 01 · Project name · Company */
-  .case-eyebrow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 8px;
-    padding: 0 var(--gutter) 24px;
-  }
-  .case-eyebrow .project-tab-num { margin: 0; color: var(--ink); font-size: 16px; line-height: 24px; font-weight: 300; }
-  .case-name { font-size: 16px; line-height: 24px; font-weight: 300; }
-  .case-client { font-size: 16px; line-height: 24px; font-weight: 300; color: var(--muted); }
-  .case-name::before,
-  .case-client::before { content: "·"; margin-right: 8px; color: var(--muted); font-weight: 300; }
-  .case-eyebrow { padding-top: 24px; }
-
-  /* Product image: fills the panel's width inside the same side margin as the text
-     (--gutter on both sides) and the same space from the top; the panel crops the bottom. */
-  .case-visual {
-    position: relative;
-    overflow: hidden;
-    height: 360px;
-    padding: var(--gutter) var(--gutter) 0;
-    background: var(--panel-bg);
-  }
-  .case-visual .project-image,
-  .case-visual .project-image--viu,
-  .case-visual .project-image--order-entry,
-  .case-visual .project-image--order-sets,
-  .case-visual .project-image--volana {
-    position: static;
-    display: block;
-    width: 100%;
-    max-width: none;
-    height: auto;
-  }
-  /* The exported images carry a thin transparent edge (shadow room); widen them by that
-     edge so the visible screen lines up exactly with the text margin. */
-  .case-visual .project-image--viu { width: calc(100% + 2 * 0.82%); margin-left: -0.82%; }
-  .case-visual .project-image--order-entry { width: calc(100% + 2 * 1.04%); margin-left: -1.04%; }
-  .case-visual .project-image--order-sets { width: calc(100% + 2 * 0.5%); margin-left: -0.5%; }
-}
-@media (max-width: 699px) {
-  .case-visual { height: 220px; }
 }
 
-/* Tablet (700–1024px): content sits in a centered 720px column. The side margin grows
-   with the screen, so the top bar, the stacked use cases and Experience all start at the
-   same left edge. */
-@media (min-width: 700px) and (max-width: 1024px) {
-  :root { --gutter: max(20px, calc((100vw - 720px) / 2)); }
-  /* The top bar and the open menu span the full width with 40px side margins */
-  .topbar { padding-left: 40px; padding-right: 40px; }
-  .sidebar { padding-left: 40px; padding-right: 40px; }
-  .menu-open .site-footer { left: 40px; }
-  /* Text keeps a comfortable line length (max 640px) inside the column */
-  .case .project-copy { max-width: calc(2 * var(--gutter) + 640px); } /* 640px of text between the side margins */
-  /* The image panel spans the full width; the image starts and ends at the text edges */
-  .case-visual { padding: 40px var(--gutter) 0; }
+/* Small desktop (1025–1680px): Work with 40px side margins */
+@media (min-width: 1025px) and (max-width: 1680px) {
+  .view--work { padding-left: 40px; padding-right: 40px; }
 }
 
-/* Phone: project heading uses the case study title style (.cs-title below 700px) */
-@media (max-width: 699px) {
+/* Tablet and phone: one column of copy under each image */
+@media (max-width: 1024px) {
+  .case-visual { aspect-ratio: 16 / 9; padding-top: 32px; }
+  .project-image { width: 84%; }
+  .project-image--viu { width: 76%; }
+  .project-image--volana { width: 84%; }
+  .project-copy { display: block; padding: 28px 32px 32px; }
+  .case-text { display: block; padding-top: 0; }
+  .lede { margin-top: 20px; }
+  .project-cta { margin-top: 20px; }
   .project-copy .display { font-size: 36px; line-height: 40px; letter-spacing: -0.01em; }
 }
 
-/* Tablet: project heading uses the case study title style (.cs-title below 1100px) */
-@media (min-width: 700px) and (max-width: 1680px) {
-  .project-copy .display { font-size: 40px; line-height: 44px; letter-spacing: -0.01em; }
+/* Tablet (700–1024px): content sits in a centered 720px column. The side margin grows
+   with the screen, so the top bar, Work and Experience all start at the same left edge. */
+@media (min-width: 700px) and (max-width: 1024px) {
+  :root { --gutter: max(20px, calc((100vw - 720px) / 2)); }
+  /* The top bar and the open menu span the full width with 40px side margins */
+  .topbar, .menu { padding-left: 40px; padding-right: 40px; }
+  .menu-open .site-footer { left: 40px; }
+  .hero-title { font-size: 52px; }
 }
 
-/* Small desktop (1025–1680px): same Work layout as desktop L,
-   with the sidebar replaced by the top bar + hamburger menu. */
-@media (min-width: 1025px) and (max-width: 1680px) {
-  /* Top bar and open menu with 40px side margins, lined up with the Work columns */
-  .topbar { padding-left: 40px; padding-right: 40px; }
-  .sidebar { padding-left: 40px; padding-right: 40px; }
-  .menu-open .site-footer { left: 40px; }
-  .work-stack { display: none; }
-  .view--work {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 40vw;
-    /* Tabs and project copy sit together, centered in the height left under the top bar */
-    grid-template-rows: 1fr auto auto 1fr;
-    min-height: calc(100dvh - 84px);
-  }
-  .view--work > .col--projects {
-    display: block;
-    grid-column: 1; grid-row: 2;
-    padding: 40px 40px 0;
-    overflow: visible;
-  }
-  .view--work > .col--text {
-    display: block;
-    grid-column: 1; grid-row: 3;
-    padding: 32px 40px 40px;
-    max-width: none;
-  }
-  .view--work > .col--visual {
-    display: block;
-    grid-column: 2; grid-row: 1 / -1;
-    padding: 0;
-    height: auto;
-  }
-  /* One row of tabs, as on desktop: long titles and client lines wrap instead of the row */
-  .view--work .projects {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: auto;
-    justify-content: start;
-    align-items: stretch;
-    gap: 8px 32px;
-    padding: 0;
-    width: auto;
-  }
-  .view--work .project-tab { padding-top: 0; }
-  .view--work .project-tab-title { white-space: normal; }
-  .view--work .project-copy .display { font-size: 64px; line-height: 1.04; text-wrap: balance; }
-  /* Keeps the tallest project's height, so switching projects never moves the tabs (script.js) */
-  .view--work > .col--text .project-copy { min-height: var(--copy-min, 0); }
-  .view--work .project-copy .lede { max-width: 580px; }
-
-  /* Images centered in the panel's height (translate, so the switch's transform still works) */
-  .view--work > .col--visual .project-image { position: absolute; top: 50%; translate: 0 -50%; height: auto; max-width: none; }
-  .view--work > .col--visual .project-image--viu { width: 120%; left: calc(var(--img-start) - 0.97%); }
-  .view--work > .col--visual .project-image--order-entry { width: 140%; left: var(--img-start); }
-  .view--work > .col--visual .project-image--order-sets { width: 186%; left: calc(var(--img-start) - 0.93%); }
-  .view--work > .col--visual .project-image--volana { width: 150%; left: var(--img-start); }
+@media (max-width: 699px) {
+  .hero { padding-top: clamp(12px, 3vh, 32px); }
+  .hero-portrait { width: clamp(72px, 13vh, 104px); }
+  .hero-title { font-size: 40px; }
+  .hero-lead { font-size: 16px; line-height: 24px; }
+  .cases { gap: 16px; }
+  .case { border-radius: 16px; }
+  .case-visual { aspect-ratio: 40 / 21; padding-top: 24px; } /* 30% lower than 4:3, so the text comes sooner; the panel crops the image */
+  .project-image, .project-image--viu, .project-image--volana { width: 88%; }
+  .project-copy { padding: 24px 20px 28px; }
+  .project-copy .display { font-size: 30px; line-height: 34px; }
 }
 
 /* Tablet to small desktop (700–1099px): About keeps the desktop
@@ -910,102 +735,49 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   }
 }
 
-/* ---------- Intro ----------
-   First visit of the session to Work only (class set in <head>). Covers the page while the
-   phrase appears word by word, then slides up and the Work view settles in below it.
-   Decorative and aria-hidden: the page under it stays readable and focusable the whole time,
-   and any click, key, scroll or touch ends it (script.js). */
+/* ---------- Intro, in the hero ----------
+   First visit of the session to Work only (class set in <head>): the hero's words appear one by
+   one in their place, "clarity" turns green, then the portrait. The text stays where it is.
+   Any click, key, scroll or touch shows everything at once (script.js). */
 
-.intro { display: none; }
+/* Until script.js has timed the words, the hero text stays hidden so it never flashes.
+   If the script never runs, it shows after 3s anyway. */
+.has-intro .hero-copy,
+.has-intro .hero-portrait { opacity: 0; animation: intro-fallback 0s linear 3s forwards; }
+.has-intro .hero.is-ready .hero-copy { opacity: 1; animation: none; }
+@keyframes intro-fallback { to { opacity: 1; } }
 
-.has-intro .intro {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  background: var(--bg);
-  padding: 40px;
-  cursor: pointer;
-}
-.has-intro body { overflow: hidden; }
+.has-intro .hero.is-ready .hero-portrait { animation: none; transition: opacity 900ms var(--ease) var(--rest-delay, 3s); }
+.has-intro .hero.is-playing .hero-portrait { opacity: 1; }
 
-.intro-inner { width: 100%; max-width: 1240px; margin: 0 auto; }
-
-.intro-hi,
-.intro-text {
-  font-family: var(--font-display);
-  font-weight: 300;
-  letter-spacing: -0.02em;
-}
-.intro-hi {
-  font-size: clamp(28px, min(3.2vw, 5vh), 56px);
-  line-height: 1.1;
-  color: var(--muted);
-  margin-bottom: 0.4em;
-}
-.intro-text {
-  font-size: clamp(44px, min(7.4vw, 11.5vh), 132px);
-  line-height: 1.02;
-  color: var(--ink-strong);
-  text-wrap: balance;
-  max-width: 13em;
-}
-/* "clarity" arrives in the text color, then turns green once the sentence is written */
-.intro-key {
-  font-style: normal;
-  color: var(--ink-strong);
-  position: relative;
-  white-space: nowrap;
-  transition: color 800ms var(--ease);
-}
-.intro.is-playing .intro-key { color: var(--accent); transition-delay: var(--key-delay, 3s); }
-
-/* Where: a closing line in the greeting's voice, written word by word like the description */
-.intro-path {
-  margin-top: 40px;
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(22px, min(2.2vw, 3.6vh), 36px);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: var(--muted);
-  max-width: 30em;
-  text-wrap: balance;
-}
-
-/* Words are timed by script.js (--d); until it runs the text stays hidden so it never flashes */
-.intro-inner { opacity: 0; }
-.intro.is-ready .intro-inner { opacity: 1; }
-.intro-w {
-  display: inline-block;
+/* Each word is its own box from the start, so the lines never move when the intro ends */
+.intro-w { display: inline-block; }
+.has-intro .intro-w {
   opacity: 0;
   transform: translateY(0.35em);
-  transition: opacity 500ms var(--ease), transform 700ms var(--ease);
+  transition: opacity var(--dur-long) var(--ease), transform 700ms var(--ease);
   transition-delay: var(--d, 0ms);
 }
-.intro.is-playing .intro-w { opacity: 1; transform: none; }
+.has-intro .hero.is-playing .intro-w { opacity: 1; transform: none; }
 
-.intro.is-leaving {
-  transform: translateY(-100%);
-  transition: transform 800ms cubic-bezier(.7, 0, .2, 1);
-}
-.intro.is-leaving.is-fast { transition-duration: 450ms; }
+/* Ended early: everything comes in at once */
+.has-intro .hero.is-fast .intro-w,
+.has-intro .hero.is-fast .hero-portrait { transition-delay: 0ms !important; transition-duration: var(--dur-medium); }
 
-/* The Work view settles in as the intro slides away */
-.intro-reveal .view--work { animation: work-in 900ms var(--ease) 250ms both; }
-.intro-reveal .topbar,
-.intro-reveal .sidebar { animation: header-in 900ms var(--ease) 350ms both; }
-@keyframes header-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes work-in {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: none; }
-}
+/* The menu and the projects stay out of the way while the intro tells it: only the hero shows,
+   centered on the screen. The class is set in the <head>, so nothing flashes before it. Once it
+   ends or is skipped (script.js removes intro-chrome), the menu and the projects fade in. */
+.topbar,
+.site-footer,
+.cases { transition: opacity var(--dur-long) var(--ease); }
+.intro-chrome .topbar,
+.intro-chrome .site-footer,
+.intro-chrome .cases { opacity: 0; animation: intro-fallback 0s linear 6s forwards; } /* if the script never runs */
 
-@media (max-width: 699px) {
-  .has-intro .intro { padding: 24px; }
-  .intro-path { margin-top: 28px; }
-}
+/* Work does not fade in as a view while the intro tells it, nor again when it ends
+   (intro-done stays until the view changes) */
+.has-intro .view--work,
+.intro-done .view--work { animation: none; }
 
 /* ---------- Live project images (live.js) ----------
    The image keeps its place and sizing classes on .live; the loop is drawn over it in % of
@@ -1054,7 +826,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   opacity: 0;
 }
 
-/* Pause button: top right of the image panel, where the panel is empty */
+/* Pause button: top right of the image panel, where the panel is empty (above the card's link) */
 .live-toggle {
   position: absolute; right: 16px; top: 16px; z-index: 4;
   width: 40px; height: 40px;
