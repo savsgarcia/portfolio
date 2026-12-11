@@ -181,3 +181,12 @@
   // Wait for Fraunces (at most 600ms) so the words don't change font mid-animation
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 600))]).then(start);
 })();
+
+/* Footer: "Last update" shows the current month (the HTML holds the month of the last edit as a fallback) */
+(function () {
+  var el = document.querySelector(".last-update__date");
+  if (!el) return;
+  var now = new Date();
+  el.textContent = now.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  el.setAttribute("datetime", now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0"));
+})();

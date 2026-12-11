@@ -460,3 +460,12 @@
     try { sessionStorage.setItem('from-case', caseKey); } catch (e) {}
   }));
 })();
+
+/* Footer: "Last update" shows the current month (the HTML holds the month of the last edit as a fallback) */
+(function () {
+  var el = document.querySelector(".last-update__date");
+  if (!el) return;
+  var now = new Date();
+  el.textContent = now.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  el.setAttribute("datetime", now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0"));
+})();

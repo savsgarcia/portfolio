@@ -195,7 +195,13 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 
 /* Footer: "Last update", at the end of the page */
 .site-footer { padding: 0 clamp(40px, 4.2vw, 80px) 32px; }
+/* One centered line: "Last update <month> · Designed by…"; two stacked lines on phones */
 .last-update {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 8px;
+  text-align: center;
   font-size: 12px;
   line-height: 24px;
   font-weight: 300;
@@ -263,6 +269,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
   .menu-open .site-footer {
     position: fixed;
     left: var(--gutter);
+    right: var(--gutter);
     bottom: 20px;
     z-index: 35;
     padding: 0;
@@ -740,7 +747,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   :root { --gutter: max(20px, calc((100vw - 720px) / 2)); }
   /* The top bar and the open menu span the full width with 40px side margins */
   .topbar, .menu { padding-left: 40px; padding-right: 40px; }
-  .menu-open .site-footer { left: 40px; }
+  .menu-open .site-footer { left: 40px; right: 40px; }
   .hero-title { font-size: 52px; }
 }
 
@@ -914,4 +921,10 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .clients { margin-top: 12px; }
   .clients-list { margin-top: 10px; }
   .hero { padding-bottom: 28px; }
+}
+
+/* Footer on phones: the two parts stack, without the separator */
+@media (max-width: 699px) {
+  .last-update { flex-direction: column; align-items: center; }
+  .last-update__sep { display: none; }
 }
