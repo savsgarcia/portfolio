@@ -606,6 +606,8 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   font-size: 14px;
   line-height: 22px;
 }
+/* Keywords a recruiter scans for, in medium weight */
+.job-desc strong { font-weight: 500; color: var(--ink-strong); }
 
 
 /* ---------- About ---------- */
