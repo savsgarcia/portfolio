@@ -619,18 +619,10 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 /* One result per job, from the resume */
 .job-impact {
   margin-top: 16px;
+  font-weight: 500;
   font-size: 14px;
   line-height: 22px;
   color: var(--ink-strong);
-}
-.job-impact__label {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 20px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--stone);
 }
 .job-case { margin-top: 16px; }
 /* Hover or keyboard focus on the link shows a share-style preview of the case study above it
