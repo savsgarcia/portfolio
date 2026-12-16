@@ -164,7 +164,8 @@
 /* Running text stays at a readable line length (~70 characters); images and grids use the full 1040px column */
 .cs-section p { max-width: 640px; color: var(--ink); }
 .cs-section p + p { margin-top: 16px; }
-.cs-section strong { font-weight: 600; }
+/* Keywords a hiring manager scans for (and the few bolded labels), in medium weight like Experience */
+.cs-main strong { font-weight: 500; color: var(--ink-strong); }
 
 .cs-section h3 {
   font-family: var(--font-sans);
