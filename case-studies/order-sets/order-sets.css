@@ -25,19 +25,7 @@
 
 /* ---------- Overview ---------- */
 
-.os-where dt {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-strong);
-}
 
-/* "Where it landed": label/value rows */
-.os-where { display: grid; gap: 12px; margin: 16px 0 0; }
-.os-where div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; }
-.os-where dt { line-height: 24px; }
-.os-where dd { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink); }
 
 /* Three hard things: one row on desktop */
 @media (min-width: 1100px) { .os-hard-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
