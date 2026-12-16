@@ -51,6 +51,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-weight: 300; /* Inter Light for all running text; labels and emphasis set their own weight */
   font-size: 16px;
   line-height: 24px;
   -webkit-font-smoothing: antialiased;
@@ -132,7 +133,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 .brand-name {
   display: block;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 300;
   font-size: 30px;
   line-height: 32px;
   letter-spacing: -0.02em;
@@ -159,7 +160,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
   padding: 8px 4px;
   font-size: 16px;
   line-height: 24px;
-  font-weight: 500;
+  font-weight: 300;
   color: var(--ink);
   text-decoration: none;
 }
@@ -255,7 +256,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
     padding: 0 0 8px;
     font-size: 40px;
     line-height: 48px;
-    font-weight: 500;
+    font-weight: 300;
     letter-spacing: -0.02em;
     color: var(--faint);
   }
@@ -317,6 +318,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 .hero-portrait {
   grid-column: 2;
   grid-row: 1;
+  align-self: start; /* top-aligned with the title */
   width: clamp(88px, min(11vw, 18vh), 180px);
   height: auto;
   aspect-ratio: 1;
@@ -327,7 +329,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 .hero-title {
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(40px, min(4.4vw, 8vh), 80px);
+  font-size: clamp(40px, min(4.4vw, 8vh), 72px);
   line-height: 1.08;
   letter-spacing: -0.02em;
   font-variation-settings: "opsz" 72;
@@ -341,7 +343,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
   max-width: 700px;
   font-size: 18px;
   line-height: 27px;
-  font-weight: 400;
+  font-weight: 300;
   color: var(--ink-strong);
 }
 .hero-lead em { font-style: italic; }
@@ -380,7 +382,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 @media (min-width: 1025px) and (max-height: 960px) {
   .hero { padding-bottom: clamp(20px, 3vh, 32px); }
   .hero-portrait { width: clamp(72px, min(9vw, 11vh), 120px); }
-  .hero-title { font-size: clamp(40px, min(4.4vw, 7.2vh), 80px); }
+  .hero-title { font-size: clamp(40px, min(4.4vw, 7.2vh), 72px); }
   .hero-lead { margin-top: clamp(12px, 2vh, 20px); }
   .clients { margin-top: clamp(16px, 2.5vh, 28px); }
   .clients-list { margin-top: 8px; }
@@ -664,7 +666,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   padding: 4px 16px 14px;
   font-size: 12px;
   line-height: 18px;
-  font-weight: 400;
+  font-weight: 300;
   color: var(--stone);
 }
 .job-case .cta { font-size: 14px; line-height: 22px; }
