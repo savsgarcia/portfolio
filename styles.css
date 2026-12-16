@@ -616,14 +616,6 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   font-size: 14px;
   line-height: 22px;
 }
-/* One result per job, from the resume */
-.job-impact {
-  margin-top: 16px;
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--ink-strong);
-}
 .job-case { margin-top: 16px; }
 /* Hover or keyboard focus on the link shows a share-style preview of the case study above it
    (decorative: aria-hidden, the link text already names the case). Only from 700px with a mouse or trackpad. */
