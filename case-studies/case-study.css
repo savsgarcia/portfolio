@@ -279,6 +279,15 @@
 
 .cs-impact { margin-top: 48px; }
 .cs-impact .cs-lead { margin-top: 4px; }
+/* Results summary in the Overview ("Where it landed" / "Impact"): label/value rows */
+.cs-where { display: grid; gap: 12px; margin: 16px 0 0; }
+.cs-where div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 16px; }
+.cs-where dt { font-family: var(--font-mono); font-size: 12px; line-height: 24px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-strong); }
+.cs-where dd { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink); }
+.cs-stats + .cs-where { margin-top: 32px; }
+@media (max-width: 699px) {
+  .cs-where div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
 .cs-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
