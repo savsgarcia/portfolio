@@ -451,14 +451,28 @@
   update();
 })();
 
-/* ---------- Back to work: Work opens on this project (script.js reads from-case) ---------- */
+/* ---------- Back: returns where the case study was opened from ----------
+   Opened from a job in Experience (script.js stores case-origin): Back goes to Experience, at that job
+   (from-job). Otherwise Back goes to Work, at this project (from-case). script.js reads both. */
 (function () {
   'use strict';
   const caseKey = (location.pathname.match(/\/case-studies\/([^/]+)\//) || [])[1];
   if (!caseKey) return;
-  document.querySelectorAll('.cs-back').forEach((a) => a.addEventListener('click', () => {
-    try { sessionStorage.setItem('from-case', caseKey); } catch (e) {}
-  }));
+  let origin = null;
+  try { origin = JSON.parse(sessionStorage.getItem('case-origin') || 'null'); } catch (e) {}
+  const job = origin && origin.case === caseKey && origin.job;
+  document.querySelectorAll('.cs-back').forEach((a) => {
+    if (job) {
+      a.setAttribute('href', '../../#experience');
+      a.setAttribute('data-umami-event', 'Back to experience');
+    }
+    a.addEventListener('click', () => {
+      try {
+        if (job) { sessionStorage.setItem('from-job', job); sessionStorage.removeItem('case-origin'); }
+        else sessionStorage.setItem('from-case', caseKey);
+      } catch (e) {}
+    });
+  });
 })();
 
 /* Footer: "Last update" shows the current month (the HTML holds the month of the last edit as a fallback) */

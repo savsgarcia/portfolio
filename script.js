@@ -67,6 +67,16 @@
   });
   navLinks.forEach(function (a) { a.addEventListener('click', closeMenu); });
 
+  /* Where a case study was opened from, so its Back returns there (case-study.js reads case-origin) */
+  document.querySelectorAll('.job-case a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      try { sessionStorage.setItem('case-origin', JSON.stringify({ case: a.dataset.umamiEventProject, job: a.closest('.job').id })); } catch (e) {}
+    });
+  });
+  document.querySelectorAll('.case .cta--stretched').forEach(function (a) {
+    a.addEventListener('click', function () { try { sessionStorage.removeItem('case-origin'); } catch (e) {} });
+  });
+
   showView(false);
 })();
 
@@ -85,6 +95,15 @@
   if (back && !document.getElementById('view-work').hidden) {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     back.scrollIntoView({ block: 'start' });
+  }
+
+  /* Back from a case study opened in Experience: scroll to that job (case-study.js sets from-job) */
+  let fromJob = null;
+  try { fromJob = sessionStorage.getItem('from-job'); sessionStorage.removeItem('from-job'); } catch (e) {}
+  const job = fromJob && document.getElementById(fromJob);
+  if (job && !document.getElementById('view-experience').hidden) {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    job.scrollIntoView({ block: 'start' });
   }
 
   if (!root.classList.contains('has-intro')) return;

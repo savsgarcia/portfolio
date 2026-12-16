@@ -122,7 +122,8 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 24px clamp(40px, 4.2vw, 80px);
+  /* Inside the central 1040px column, aligned with the hero and the cards */
+  padding: 24px max(40px, calc((100% - 1040px) / 2));
   background: rgba(255, 254, 251, .97); /* no backdrop blur: it repainted the bar on every scroll frame */
 }
 
@@ -567,6 +568,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 .experience-more a.cta:focus-visible svg { transform: translate(2px, -2px); }
 
 .job {
+  scroll-margin-top: 104px; /* below the top bar when Back returns to it */
   display: grid;
   grid-template-columns: var(--exp-c1) var(--c3-exp) minmax(0, 1fr);
 }
@@ -814,7 +816,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 @media (min-width: 700px) and (max-width: 1024px) {
   :root { --gutter: max(20px, calc((100vw - 720px) / 2)); }
   /* The top bar and the open menu span the full width with 40px side margins */
-  .topbar, .menu { padding-left: 40px; padding-right: 40px; }
+  .menu { padding-left: 40px; padding-right: 40px; }
   .menu-open .site-footer { left: 40px; right: 40px; }
   .hero-title { font-size: 52px; }
 }
