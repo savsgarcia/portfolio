@@ -607,7 +607,16 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   line-height: 22px;
 }
 /* Keywords a recruiter scans for, in medium weight */
-.job-desc strong { font-weight: 500; color: var(--ink-strong); }
+.job-desc strong {
+  font-weight: 500;
+  color: var(--ink-strong);
+  /* A soft green marker line, thicker and paler than the site's thin ink link underline, so it reads as emphasis, not a link */
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: none;
+}
 
 
 /* ---------- About ---------- */
