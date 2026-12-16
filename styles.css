@@ -557,14 +557,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   max-width: 1040px;
   padding: 0 24px 120px calc(var(--exp-c1) + var(--c3-exp) + 24px);
 }
-.experience-more__lead {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: 24px;
-  line-height: 28px;
-  color: var(--ink-strong);
-}
-.experience-more__links { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 16px; }
+.experience-more__links { display: flex; flex-wrap: wrap; gap: 12px 32px; }
 .experience-more a.cta:hover svg,
 .experience-more a.cta:focus-visible svg { transform: translate(2px, -2px); }
 
@@ -623,11 +616,9 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   font-size: 14px;
   line-height: 22px;
 }
-/* One result per job, from the resume, with an accent line like the case studies' impact */
+/* One result per job, from the resume */
 .job-impact {
   margin-top: 16px;
-  padding-left: 14px;
-  border-left: 2px solid var(--accent);
   font-size: 14px;
   line-height: 22px;
   color: var(--ink-strong);
@@ -642,6 +633,53 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   color: var(--stone);
 }
 .job-case { margin-top: 16px; }
+/* Hover or keyboard focus on the link shows a share-style preview of the case study above it
+   (decorative: aria-hidden, the link text already names the case). Only from 700px with a mouse or trackpad. */
+.job-case .cta { position: relative; }
+.job-preview { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 700px) {
+  .job-preview {
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 12px);
+    z-index: 5;
+    width: 320px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .14), 0 0 0 1px rgba(15, 23, 42, .06);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition: opacity var(--dur-medium) var(--ease), transform var(--dur-medium) var(--ease), visibility 0s linear var(--dur-medium);
+  }
+  .job-case .cta:hover .job-preview,
+  .job-case .cta:focus-visible .job-preview {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+}
+.job-preview img { display: block; width: 100%; height: auto; }
+.job-preview__title {
+  display: block;
+  padding: 12px 16px 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+.job-preview__site {
+  display: block;
+  padding: 4px 16px 14px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--stone);
+}
 .job-case .cta { font-size: 14px; line-height: 22px; }
 .job-case a.cta:hover svg,
 .job-case a.cta:focus-visible svg { transform: translateX(2px); }
@@ -649,12 +687,6 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 .job-desc strong {
   font-weight: 500;
   color: var(--ink-strong);
-  /* A soft green marker line, thicker and paler than the site's thin ink link underline, so it reads as emphasis, not a link */
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
-  text-underline-offset: 4px;
-  text-decoration-skip-ink: none;
 }
 
 
