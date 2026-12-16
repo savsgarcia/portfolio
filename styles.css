@@ -542,7 +542,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   flex-direction: column;
   gap: 96px;
   padding-top: calc(var(--top) - 10px);
-  padding-bottom: 120px;
+  padding-bottom: 72px;
   background-image: var(--dots), var(--dots);
   background-size: 1px 7px;
   background-repeat: repeat-y;
@@ -551,7 +551,22 @@ a.cta:focus-visible svg { transform: translateX(4px); }
     calc(var(--exp-c1) + var(--c3-exp) - 1px) 0;
 }
 
-.experience-more { display: none; }
+/* Closing below the last job: aligned with the descriptions */
+.experience-more {
+  width: 100%;
+  max-width: 1040px;
+  padding: 0 24px 120px calc(var(--exp-c1) + var(--c3-exp) + 24px);
+}
+.experience-more__lead {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 24px;
+  line-height: 28px;
+  color: var(--ink-strong);
+}
+.experience-more__links { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 16px; }
+.experience-more a.cta:hover svg,
+.experience-more a.cta:focus-visible svg { transform: translate(2px, -2px); }
 
 .job {
   display: grid;
@@ -600,12 +615,36 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   line-height: 22px;
 }
 
-.job-desc {
-  max-width: 424px;
+.job-body {
+  max-width: 472px; /* 424px of text + 24px each side */
   padding: 24px 24px 0;
+}
+.job-desc {
   font-size: 14px;
   line-height: 22px;
 }
+/* One result per job, from the resume, with an accent line like the case studies' impact */
+.job-impact {
+  margin-top: 16px;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ink-strong);
+}
+.job-impact__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+.job-case { margin-top: 16px; }
+.job-case .cta { font-size: 14px; line-height: 22px; }
+.job-case a.cta:hover svg,
+.job-case a.cta:focus-visible svg { transform: translateX(2px); }
 /* Keywords a recruiter scans for, in medium weight */
 .job-desc strong {
   font-weight: 500;
@@ -708,12 +747,9 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .job-role { position: static; padding: 0; }
   .job-title { white-space: normal; }
   .job-dot { left: -28px; top: 8px; }
-  .job-desc { padding: 0; margin-top: 4px; }
-  /* Link to the full experience, below the last job, aligned with the job text */
-  .experience-more { display: block; max-width: 584px; margin: 48px auto 0; padding-left: 24px; }
-  .experience-more .cta { font-size: 16px; line-height: 24px; }
-  .experience-more a.cta:hover svg,
-  .experience-more a.cta:focus-visible svg { transform: translate(2px, -2px); }
+  .job-body { padding: 0; margin-top: 4px; }
+  /* Closing below the last job, aligned with the job text */
+  .experience-more { max-width: 584px; margin: 48px auto 0; padding: 0 0 0 24px; }
 
   /* About */
   .view--about {
