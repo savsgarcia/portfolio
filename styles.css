@@ -667,9 +667,9 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 .job-case .cta { font-size: 14px; line-height: 22px; }
 .job-case a.cta:hover svg,
 .job-case a.cta:focus-visible svg { transform: translateX(2px); }
-/* Keywords a recruiter scans for, in semibold */
+/* Keywords a recruiter scans for, in medium weight (lighter than the case studies' 600: the descriptions are short) */
 .job-desc strong {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-strong);
 }
 
