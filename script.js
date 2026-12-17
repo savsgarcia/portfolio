@@ -73,9 +73,9 @@
       try { sessionStorage.setItem('case-origin', JSON.stringify({ case: a.dataset.umamiEventProject, job: a.closest('.job').id })); } catch (e) {}
     });
   });
-  document.querySelectorAll('.case .cta--stretched').forEach(function (a) {
-    a.addEventListener('click', function () { try { sessionStorage.removeItem('case-origin'); } catch (e) {} });
-  });
+  /* Any other way into a case study (a Work card, a direct link) starts without an origin.
+     No click listener on the Work cards: their copy keeps a single, plain link. */
+  try { sessionStorage.removeItem('case-origin'); } catch (e) {}
 
   showView(false);
 })();

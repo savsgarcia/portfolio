@@ -461,6 +461,7 @@
   let origin = null;
   try { origin = JSON.parse(sessionStorage.getItem('case-origin') || 'null'); } catch (e) {}
   const job = origin && origin.case === caseKey && origin.job;
+  if (origin && !job) { try { sessionStorage.removeItem('case-origin'); } catch (e) {} }
   document.querySelectorAll('.cs-back').forEach((a) => {
     if (job) {
       a.setAttribute('href', '../../#experience');
