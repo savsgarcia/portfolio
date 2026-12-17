@@ -183,6 +183,18 @@ test('Back to work from a case study scrolls Work to that project', async ({ pag
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
+test('Back from a case study opened in Experience returns to that job', async ({ page }) => {
+  await open(page, '/#experience');
+  await page.locator('#job-distillery .job-case a').click();
+  await page.waitForURL(/case-studies\/viu\//);
+  const back = page.locator('.cs-back').first();
+  await expect(back).toHaveAttribute('href', '../../#experience');
+  await back.click();
+  await page.waitForURL(/#experience$/);
+  await expect(page.locator('#job-distillery')).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
 for (const study of ['order-sets']) {
   test(`${study}: Enlarge image opens a dialog that keeps focus, closes with Escape and returns focus`, async ({ page }) => {
     await open(page, `/case-studies/${study}/`);
