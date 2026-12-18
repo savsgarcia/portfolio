@@ -1,8 +1,10 @@
 /* Volana: a short case study. Phone screens sit at phone size inside the decision media column. */
 .cs.cs--volana {
-  --cs-hero-bg: #EFF0FE;      /* very light tint of Volana's blue */
-  --cs-accent-line: #6C78FF;
-  --cs-chip-bg: #E8EAFD;
+  /* Volana's color from Work (#A99FB3, OKLCH hue 308): a very light tint for the band,
+     a step deeper for chips, deepened for the accent line, the curves and the focus ring */
+  --cs-hero-bg: #F2EEF7;
+  --cs-accent-line: #7E6B90;
+  --cs-chip-bg: #EBE5F0;
 }
 .cs-decision__media--phone .vo-phone { max-width: 300px; margin: 0 auto; }
 .cs-decision__media--phone figcaption { max-width: 360px; margin: 16px auto 0; text-align: center; }
