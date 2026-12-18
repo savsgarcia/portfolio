@@ -202,15 +202,13 @@
   };
   const at = (el, t) => el.style.setProperty('--d', t + 'ms');
 
-  // The story, in ms from the start: the portrait, then the title word by word, then the line
-  // below it a little faster, then the menu and the first case.
-  hero.style.setProperty('--rest-delay', '100ms'); // the portrait
+  // The story, in ms from the start: the title word by word, then the portrait, then everything
+  // else together (the two lines, the logos, the top bar and the projects: finish() below).
   const title = wrapWords(hero.querySelector('.hero-title'));
-  title.forEach((w, i) => at(w, 350 + i * 85));
-  let t = 350 + (title.length - 1) * 85 + 600;
-  wrapWords(hero.querySelector('.hero-lead')).forEach((w) => { at(w, t); t += 35; });
-  t += 300;
-  const storyEnd = t + 700;
+  title.forEach((w, i) => at(w, 150 + i * 85));
+  const portraitAt = 150 + (title.length - 1) * 85 + 500;
+  hero.style.setProperty('--rest-delay', portraitAt + 'ms');
+  const storyEnd = portraitAt + 700;
   hero.classList.add('is-ready');
 
   let done = false;
