@@ -324,9 +324,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
   width: 100%;
   height: auto;
   aspect-ratio: 1651 / 2000; /* the photo's own proportion, never cropped */
-  border-radius: 20px; /* the same corners as the project cards */
 }
-@media (max-width: 899px) { .hero-portrait { border-radius: 12px; } }
 .hero-copy { grid-column: 1; grid-row: 1; }
 .hero-title {
   font-family: var(--font-display);
@@ -425,7 +423,6 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
   position: relative;
   isolation: isolate;
   scroll-margin-top: 112px; /* under the top bar */
-  border-radius: 20px;
   overflow: hidden;
   background: var(--c-pale);
 }
@@ -643,7 +640,6 @@ a.cta:focus-visible svg { transform: translateX(4px); }
     z-index: 5;
     width: 320px;
     overflow: hidden;
-    border-radius: 12px;
     background: #fff;
     box-shadow: 0 12px 32px rgba(15, 23, 42, .14), 0 0 0 1px rgba(15, 23, 42, .06);
     pointer-events: none;
@@ -842,7 +838,6 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .client-logo--grin { height: 27px; }
   .client-logo--bbva { height: 17px; }
   .cases { gap: 32px; }
-  .case { border-radius: 16px; }
   .case-visual { aspect-ratio: 40 / 21; padding-top: 24px; } /* 30% lower than 4:3, so the text comes sooner; the panel crops the image */
   .project-image, .project-image--viu, .project-image--volana { width: 88%; }
   .project-copy { padding: 24px 20px 28px; }
