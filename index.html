@@ -21,7 +21,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0,0..1;1,9..144,300,0,0..1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0,0..1;1,9..144,300,0,0..1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&text=%240123456789%2C.&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <!-- Intro: the hero's text writes itself in place, only on the first visit of the session to Work (not when coming
@@ -56,7 +56,7 @@
             <a class="nav-link" href="#experience" data-view="experience" data-umami-event="Nav" data-umami-event-view="experience">Experience</a>
           </nav>
           <div class="contact">
-            <a class="contact-link" data-umami-event="Email" href="mailto:saulgarciavital@gmail.com">saulgarciavital@gmail.com</a>
+            <a class="contact-link contact-link--email" data-umami-event="Email" href="mailto:saulgarciavital@gmail.com">saulgarciavital@gmail.com</a>
             <a class="contact-link contact-link--underline" data-umami-event="LinkedIn" href="https://www.linkedin.com/in/saul-garc%C3%ADa-9406a298" target="_blank" rel="noopener">LinkedIn</a>
             <a class="contact-link contact-link--underline" data-umami-event="Resume" data-umami-event-lang="en" href="assets/cv/Saul-Garcia-Product-Designer-CV-EN.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
           </div>
@@ -75,19 +75,21 @@
       <section class="view view--work" id="view-work" data-view="work" aria-label="Work">
         <!-- Hero. On the first visit of the session its text writes itself in place (script.js, .has-intro) -->
         <div class="hero">
-          <img class="hero-portrait" src="assets/img/saul-hero.webp" width="720" height="872" alt="Portrait of Saul García">
-          <div class="hero-copy">
-            <h1 class="hero-title" tabindex="-1">Designing <em class="hero-key">clarity</em> for high-stakes, data-dense software</h1>
-            <p class="hero-lead">Principal Product Designer, 8+ years in <em>healthcare, insurance, and fintech</em>.<br> Clear architecture for regulated software, with AI that leaves people in control.</p>
-            <div class="clients">
-              <p class="clients-label" id="clients-label">Selected companies &amp; clients</p>
-              <ul class="clients-list" aria-labelledby="clients-label">
-                <li><img class="client-logo client-logo--oracle" src="assets/img/logos/oracle.webp" width="400" height="52" alt="Oracle"></li>
-                <li><img class="client-logo client-logo--viu" src="assets/img/logos/viu.svg" width="213" height="123" alt="VIU by HUB"></li>
-                <li><img class="client-logo client-logo--grin" src="assets/img/logos/grin.svg" width="100" height="78" alt="Grin"></li>
-                <li><img class="client-logo client-logo--bbva" src="assets/img/logos/bbva.webp" width="270" height="81" alt="BBVA"></li>
-              </ul>
-            </div>
+          <h1 class="hero-title" tabindex="-1">Designing <em class="hero-key">clarity</em> for <span class="nowrap">high-stakes,</span> <span class="nowrap">data-dense</span> software</h1>
+          <!-- Desktop: the first line, the photo, the second line in one row. Phones: the two lines on the left, the photo on the right -->
+          <div class="hero-row">
+            <p class="hero-lead hero-lead--a">Principal Product Designer, 8+ years in <em>healthcare, insurance, and fintech</em>.</p>
+            <img class="hero-portrait" src="assets/img/saul-hero.webp" width="720" height="872" alt="Portrait of Saul García">
+            <p class="hero-lead hero-lead--b">Clear architecture for regulated software, with AI that leaves people in control.</p>
+          </div>
+          <div class="clients">
+            <p class="clients-label" id="clients-label">Selected companies &amp; clients</p>
+            <ul class="clients-list" aria-labelledby="clients-label">
+              <li><img class="client-logo client-logo--oracle" src="assets/img/logos/oracle.webp" width="400" height="52" alt="Oracle"></li>
+              <li><img class="client-logo client-logo--viu" src="assets/img/logos/viu.svg" width="213" height="123" alt="VIU by HUB"></li>
+              <li><img class="client-logo client-logo--grin" src="assets/img/logos/grin.svg" width="100" height="78" alt="Grin"></li>
+              <li><img class="client-logo client-logo--bbva" src="assets/img/logos/bbva.webp" width="270" height="81" alt="BBVA"></li>
+            </ul>
           </div>
         </div>
 
@@ -280,6 +282,9 @@
       <p class="last-update"><span>Last update <time class="last-update__date" datetime="2026-12">Dec 2026</time></span><span class="last-update__sep" aria-hidden="true">·</span><span>Designed by Saúl García. Built with Claude Code.</span></p>
     </footer>
   </div>
+
+  <!-- Phones, Work only: a hint to scroll, shown once per session if the visitor stays at the top (script.js) -->
+  <a class="scroll-hint" href="#case-order-sets" data-umami-event="Scroll hint" hidden>See projects <svg class="scroll-hint__arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6.5 6 10l3.5-3.5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 
   <script src="script.js"></script>
   <script src="live.js" defer></script>

@@ -135,7 +135,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
   display: block;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: 30px;
+  font-size: 24px;
   line-height: 32px;
   letter-spacing: -0.02em;
   font-variation-settings: "opsz" 32;
@@ -194,6 +194,16 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 .contact-link--underline { text-decoration: underline; text-underline-offset: 3px; }
 
 .menu-toggle { display: none; }
+
+/* From 1025px: the name on the left, Work and Experience centered in the bar, LinkedIn and
+   Resume on the right (the email lives in the hamburger menu and on Experience) */
+@media (min-width: 1025px) {
+  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .brand { justify-self: start; }
+  .menu { display: contents; }
+  .contact { justify-self: end; }
+  .contact-link--email { display: none; }
+}
 
 /* Footer: "Last update", at the end of the page */
 .site-footer { padding: 0 clamp(40px, 4.2vw, 80px) 32px; }
@@ -306,59 +316,69 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 .hero,
 .cases { width: 100%; max-width: 1040px; margin-inline: auto; }
 
-/* From the Figma "v2-work" hero: the copy on the left, centered on the photo on the right.
-   Below 1025px the photo sits above the copy, aligned right. */
+/* Hero, from the Figma "v2-work" frames. Sizes follow the hero's width (cqw), so desktop keeps
+   the Figma proportions (1168px there, 1040px here) and phones keep the title as large as the
+   column allows: the words never break at their hyphen ("high-stakes", "data-dense" are .nowrap).
+   From 900px: the title centered on two lines, then one row: the first line (aligned right),
+   the photo, the second line (aligned left), then the logos centered.
+   Below 900px: the title aligned left, the two lines on the left and the photo on the right. */
 .hero {
-  --hero-photo: clamp(240px, 30vw, 360px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--hero-photo);
-  column-gap: 24px;
-  align-items: center;
-  text-align: left;
-  /* 104px above and below for the vertical rhythm (less on tablet, phone and short windows) */
-  padding: 104px 0;
+  container-type: inline-size;
+  text-align: center;
+  /* The same room below the logos as above the title (from the top bar); shorter windows get
+     less, so the first project still shows below the hero */
+  --hero-space: clamp(24px, 10vh - 24px, 80px);
+  padding: var(--hero-space) 0;
 }
-.hero-portrait {
-  grid-column: 2;
-  grid-row: 1;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1651 / 2000; /* the photo's own proportion, never cropped */
-  border-radius: 16px; /* the same corners as the project cards */
-}
-@media (max-width: 899px) { .hero-portrait { border-radius: 8px; } }
-.hero-copy { grid-column: 1; grid-row: 1; }
 .hero-title {
+  max-width: 97.3cqw; /* 1136 of 1168px in Figma: the first line ends at "high-stakes," */
+  margin-inline: auto;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(44px, 4.9vw, 56px); /* 56/56px, from 1143px wide */
+  font-size: min(88px, 7.53cqw); /* 88/88px at 1168px; 78px in the 1040px column */
   line-height: 1;
   letter-spacing: -0.02em;
-  font-variation-settings: "SOFT" 0, "WONK" 1; /* as in Figma (the font link loads the WONK axis) */
+  font-variation-settings: "SOFT" 0, "WONK" 1; /* as in Figma; opsz follows the size */
   color: #373D32;
 }
 /* "clarity" in Fraunces Light Italic (a real italic: the font link loads it) */
 .hero-key { font-style: italic; }
+.nowrap { white-space: nowrap; }
+.hero-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: min(24px, 2.05cqw);
+  margin-top: min(40px, 3.42cqw);
+}
 .hero-lead {
-  margin: 16px 0 0;
-  max-width: 731px;
-  font-size: 18px;
-  line-height: 28px;
-  font-weight: 300;
+  margin: 0;
+  font-size: clamp(16px, 1.71cqw, 20px); /* 20/32px at 1168px */
+  line-height: 1.6;
+  font-weight: 200; /* Inter ExtraLight: the font link loads it for these two lines */
   color: #2A3126;
 }
 .hero-lead em { font-style: italic; }
-/* The second sentence always starts its own line */
-@media (max-width: 1024px) {
-  .hero { display: flex; flex-direction: column; align-items: stretch; }
-  .hero-portrait { align-self: flex-end; }
-  .hero-copy { margin-top: 24px; padding-bottom: 0; }
-  .clients-list { gap: 24px 56px; }
+.hero-lead--a { text-align: right; }
+.hero-lead--b { text-align: left; }
+/* Both lines in the same width on each side of the photo, so the row reads symmetric
+   ("…regulated software," ends its first line, like "…8+ years in") */
+@media (min-width: 900px) {
+  .hero-lead { max-width: 19.5em; }
+  .hero-lead--a { justify-self: end; }
+  .hero-lead--b { justify-self: start; }
+}
+.hero-portrait {
+  display: block;
+  width: auto;
+  height: 192px; /* desktop: 192px tall at the photo's own proportion */
+  aspect-ratio: 1651 / 2000; /* the photo's own proportion, never cropped */
+  border-radius: 8px;
 }
 
 /* Selected companies & clients: a mono label like the case study eyebrows, then the logos in grey
    (the mock's luminosity blend at 60%: grayscale keeps each logo's own lightness) */
-.clients { margin-top: 32px; }
+.clients { margin-top: min(40px, 3.42cqw); }
 .clients-label {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -370,42 +390,60 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 .clients-list {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
-  gap: 24px 80px;
-  margin: 24px 0 0;
+  gap: 16px min(75px, 6.42cqw);
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
 .clients-list li { display: flex; }
 .client-logo { display: block; width: auto; filter: grayscale(1); opacity: .6; }
-.client-logo--oracle { height: 18px; }
-.client-logo--viu { height: 35px; }
-.client-logo--grin { height: 40px; }
-.client-logo--bbva { height: 25px; }
+.client-logo--oracle { height: min(20px, 1.71cqw); }
+.client-logo--viu { height: min(40px, 3.42cqw); }
+.client-logo--grin { height: min(40px, 3.42cqw); }
+.client-logo--bbva { height: min(28px, 2.4cqw); }
 
-/* Short desktop windows (laptops): a tighter hero, so the first project still shows below it */
-@media (min-width: 1025px) and (max-height: 960px) {
-  .hero { padding-top: clamp(40px, 8.5vh, 104px); padding-bottom: clamp(40px, 8.5vh, 104px); }
-  .hero { --hero-photo: clamp(220px, min(30vw, 40vh), 360px); }
-  .hero-title { font-size: clamp(44px, min(4.9vw, 7vh), 56px); }
-  .hero-lead { margin-top: clamp(12px, 2vh, 16px); }
-  .clients { margin-top: clamp(16px, 2.5vh, 28px); }
-  .clients-list { margin-top: 8px; }
-  .client-logo--oracle { height: 16px; }
-  .client-logo--viu { height: 30px; }
-  .client-logo--grin { height: 34px; }
-  .client-logo--bbva { height: 22px; }
+/* Below 900px (tablet and phone), from the Figma phone frame (392px wide there) */
+@media (max-width: 899px) {
+  .hero { text-align: left; padding: 8px 0 clamp(32px, 6vh, 48px); }
+  .hero-title {
+    max-width: none;
+    font-size: min(88px, 22.5cqw); /* 90/72px at 392px wide, as large as the column allows */
+    line-height: .8;
+  }
+  .hero-portrait { width: 100%; height: auto; }
+  .hero-row {
+    grid-template-columns: minmax(0, 1fr) min(220px, 30.9cqw);
+    grid-template-areas: "a photo" "b photo";
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: 24px;
+    row-gap: 16px;
+    margin-top: 24px;
+  }
+  .hero-lead--a { grid-area: a; text-align: left; font-size: 18px; line-height: 24px; }
+  .hero-lead--b { grid-area: b; font-size: 16px; line-height: 24px; }
+  .hero-portrait { grid-area: photo; border-radius: 12px; }
+  .clients { margin-top: 24px; }
+  .clients-list { justify-content: flex-start; gap: 16px 40px; }
+  .client-logo--oracle { height: 15px; }
+  .client-logo--viu { height: 31px; }
+  .client-logo--grin { height: 30px; }
+  .client-logo--bbva { height: 21px; }
 }
-
-/* Short tablets and phones: the same, with less room to give */
-@media (max-width: 1024px) and (max-height: 800px) {
-  .hero { padding-top: 12px; padding-bottom: 20px; }
-  .hero-portrait { width: clamp(112px, 20vh, 160px); }
-  .hero-copy { margin-top: 12px; }
-  .hero-lead { margin-top: 12px; }
-  .clients { margin-top: 16px; }
-  .clients-list { margin-top: 4px; }
+@media (min-width: 700px) and (max-width: 899px) {
+  .hero { padding-top: 24px; }
+  .hero-row { grid-template-columns: minmax(0, 1fr) 160px; }
+}
+/* Short desktop windows (laptops): a smaller title and photo and less room, so the first
+   project still shows below the hero */
+@media (min-width: 900px) and (max-height: 820px) {
+  .hero { --hero-space: clamp(24px, 6vh, 48px); }
+  .hero-title { font-size: min(88px, 7.53cqw, 10vh); }
+  .hero-row { margin-top: 24px; }
+  .clients { margin-top: 24px; }
+  .clients-list { margin-top: 8px; }
 }
 
 /* ---------- Project cards ---------- */
@@ -849,28 +887,13 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   /* The top bar and the open menu span the full width with 40px side margins */
   .menu { padding-left: 40px; padding-right: 40px; }
   .menu-open .site-footer { left: 40px; right: 40px; }
-  .hero-title { font-size: 48px; }
-  .hero { padding: 80px 0; }
-  .hero-portrait { width: 220px; }
   .cases { gap: 40px; }
 }
 
 @media (max-width: 699px) {
-  /* Phones: the photo and the spaces follow the visible height (svh: on iPhone, Safari's
-     toolbars leave ~664px of a 844px screen), with no jump between sizes, so the first
-     project always shows below the hero */
-  .hero { padding-top: clamp(8px, 6vh - 30px, 32px); padding-top: clamp(8px, 6svh - 30px, 32px); }
-  .hero-portrait { width: clamp(88px, 40vh - 155px, 200px); width: clamp(88px, 40svh - 155px, 200px); }
-  .hero-title { font-size: 36px; }
-  .hero-lead { font-size: 16px; line-height: 24px; }
+  .hero { padding-top: 8px; }
   /* The four logos fill the whole width of the column, first at the left edge, last at the right */
-  .clients { margin-top: clamp(24px, 12vh - 56px, 48px); margin-top: clamp(24px, 12svh - 56px, 48px); }
-  .clients-list { flex-wrap: nowrap; justify-content: space-between; gap: 12px; margin-top: clamp(12px, 6vh - 26px, 24px); margin-top: clamp(12px, 6svh - 26px, 24px); }
-  .hero { padding-bottom: clamp(32px, 14vh - 60px, 72px); padding-bottom: clamp(32px, 14svh - 60px, 72px); }
-  .client-logo--oracle { height: 14px; }
-  .client-logo--viu { height: 29px; }
-  .client-logo--grin { height: 32px; }
-  .client-logo--bbva { height: 20px; }
+  .clients-list { flex-wrap: nowrap; justify-content: space-between; gap: 12px; }
   .cases { gap: 32px; }
   .case { border-radius: 12px; }
   .case-visual { aspect-ratio: 40 / 21; padding-top: 24px; } /* 30% lower than 4:3, so the text comes sooner; the panel crops the image */
@@ -912,15 +935,16 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 }
 
 /* ---------- Intro, in the hero ----------
-   First visit of the session to Work only (class set in <head>): the hero's words appear one by
-   one in their place, "clarity" turns green, then the portrait. The text stays where it is.
+   First visit of the session to Work only (class set in <head>): the title's words appear one
+   by one in their place, then the portrait, then everything else together (the two lines, the
+   logos, the top bar and the projects). The text stays where it is.
    Any click, key, scroll or touch shows everything at once (script.js). */
 
 /* Until script.js has timed the words, the hero text stays hidden so it never flashes.
    If the script never runs, it shows after 3s anyway. */
-.has-intro .hero-copy,
+.has-intro .hero-title,
 .has-intro .hero-portrait { opacity: 0; animation: intro-fallback 0s linear 3s forwards; }
-.has-intro .hero.is-ready .hero-copy { opacity: 1; animation: none; }
+.has-intro .hero.is-ready .hero-title { opacity: 1; animation: none; }
 @keyframes intro-fallback { to { opacity: 1; } }
 
 .has-intro .hero.is-ready .hero-portrait { animation: none; transition: opacity 900ms var(--ease) var(--rest-delay, 3s); }
@@ -949,8 +973,10 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 .intro-chrome .site-footer { opacity: 0; animation: intro-fallback 0s linear 6s forwards; } /* if the script never runs */
 
 /* Then the logos rise a little and the project cards come up from below, one after the other */
+.hero-lead,
 .clients,
 .case { transition: opacity 700ms var(--ease), transform 900ms var(--ease); }
+.intro-chrome .hero-lead { opacity: 0; animation: intro-fallback 0s linear 6s forwards; }
 .case:nth-child(2) { transition-delay: 90ms; }
 .case:nth-child(3) { transition-delay: 180ms; }
 .case:nth-child(4) { transition-delay: 270ms; }
@@ -962,6 +988,42 @@ a.cta:focus-visible svg { transform: translateX(4px); }
    (intro-done stays until the view changes) */
 .has-intro .view--work,
 .intro-done .view--work { animation: none; }
+
+/* ---------- Scroll hint (phones, Work) ----------
+   Shown by script.js once per session, 8s after the intro if the visitor is still at the top:
+   a small link at the bottom center to the first project. It fades out on any scroll, touch,
+   wheel or key. With reduced motion it shows still. */
+.scroll-hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 254, 251, .94);
+  box-shadow: 0 4px 16px rgba(30, 41, 59, .08);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted); /* 4.6:1 on the page background */
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity var(--dur-long) var(--ease);
+}
+.scroll-hint[hidden] { display: none; }
+.scroll-hint.is-visible { opacity: 1; }
+.scroll-hint.is-leaving { opacity: 0; pointer-events: none; }
+.scroll-hint__arrow { flex: none; animation: scroll-hint-nudge 1.8s ease-in-out infinite alternate; }
+@keyframes scroll-hint-nudge { from { transform: translateY(-1px); } to { transform: translateY(3px); } }
+@media (min-width: 700px) { .scroll-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .scroll-hint__arrow { animation: none; } }
 
 /* ---------- Live project images (live.js) ----------
    The image keeps its place and sizing classes on .live; the loop is drawn over it in % of
@@ -1024,33 +1086,10 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 .live-toggle svg { width: 18px; height: 18px; }
 .live-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Short tablets: less room above and below the hero */
-@media (min-width: 700px) and (max-width: 1024px) and (max-height: 800px) {
-  .hero { padding: 24px 0 32px; }
-  .hero-portrait { width: 112px; }
-}
-
 /* Large tablets and small laptops (900–1024px): the hero keeps its two columns. Work and the
    top bar use a wider column than the tablet's 720px (40px from each side); below 900px it stacks */
 @media (min-width: 900px) and (max-width: 1024px) {
   .topbar, .view--work { padding-left: 40px; padding-right: 40px; }
-  .hero {
-    --hero-photo: clamp(220px, min(30vw, 40vh), 320px);
-    display: grid;
-    align-items: center;
-    padding: clamp(32px, 7vh, 80px) 0;
-  }
-  .hero-lead { font-size: 17px; line-height: 26px; }
-  .hero-portrait { align-self: auto; width: 100%; }
-  .hero-copy { margin-top: 0; }
-  .hero-title { font-size: clamp(40px, 4.9vw, 50px); }
-}
-
-/* Short phones: a smaller title in the hero (after the phone rules, so it wins) */
-@media (max-width: 699px) and (max-height: 700px) {
-  .hero-title { font-size: 32px; }
-  .hero-lead { font-size: 15px; line-height: 22px; }
-  .hero-copy { margin-top: 16px; }
 }
 
 /* Footer on phones: the two parts stack, without the separator */
