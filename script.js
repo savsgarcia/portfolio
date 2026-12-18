@@ -163,6 +163,47 @@
     job.scrollIntoView({ block: 'start' });
   }
 
+  /* Phones, Work: a hint to scroll ("See projects"), once per session. It shows 8s after the
+     intro ends (or after load, without the intro) if the visitor is still at the top, never
+     when coming back from a case study, and fades out on any scroll, touch, wheel or key. */
+  const hint = document.querySelector('.scroll-hint');
+  let hintSeen = true;
+  try { hintSeen = !!sessionStorage.getItem('scroll-hint-seen'); } catch (e) {}
+  if (hint && !hintSeen && !cameFrom && window.matchMedia('(max-width: 699px)').matches) {
+    const onWork = () => !document.getElementById('view-work').hidden;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const leaveEvents = ['scroll', 'wheel', 'touchstart', 'keydown'];
+    const leave = (e) => {
+      // A touch on the hint itself is a tap on the link: let it through
+      if (e && e.type === 'touchstart' && hint.contains(e.target)) return;
+      leaveEvents.forEach((ev) => window.removeEventListener(ev, leave, true));
+      hint.classList.add('is-leaving');
+      hint.classList.remove('is-visible');
+      setTimeout(() => { hint.hidden = true; }, 600);
+    };
+    const show = () => {
+      if (!onWork() || window.scrollY > 8 || !window.matchMedia('(max-width: 699px)').matches) return;
+      try { sessionStorage.setItem('scroll-hint-seen', '1'); } catch (e) {}
+      hint.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => hint.classList.add('is-visible')));
+      leaveEvents.forEach((ev) => window.addEventListener(ev, leave, { capture: true, passive: true }));
+      window.addEventListener('hashchange', leave, { once: true });
+    };
+    const wait = () => setTimeout(show, 8000);
+    if (root.classList.contains('has-intro')) document.addEventListener('hero-intro-done', wait, { once: true });
+    else wait();
+    // To the first project, under the top bar (scroll-margin-top), with focus on its link
+    hint.addEventListener('click', (e) => {
+      const card = document.querySelector(hint.getAttribute('href'));
+      if (!card) return;
+      e.preventDefault();
+      card.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
+      const link = card.querySelector('a[href]');
+      if (link) link.focus({ preventScroll: true });
+      leave();
+    });
+  }
+
   if (!root.classList.contains('has-intro')) return;
   const hero = document.querySelector('.hero');
   try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
@@ -232,6 +273,7 @@
     }
     // The top bar and the projects come in once the story is told or skipped
     root.classList.remove('intro-chrome');
+    document.dispatchEvent(new Event('hero-intro-done'));
     // The words are already in place: dropping the class changes nothing on screen
     // (intro-done keeps Work from fading in again as a view, until the view changes)
     setTimeout(() => {

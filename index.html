@@ -21,7 +21,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0,0..1;1,9..144,300,0,0..1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0,0..1;1,9..144,300,0,0..1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@100;300;400;500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&text=%240123456789%2C.&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <!-- Intro: the hero's text writes itself in place, only on the first visit of the session to Work (not when coming
@@ -282,6 +282,9 @@
       <p class="last-update"><span>Last update <time class="last-update__date" datetime="2026-12">Dec 2026</time></span><span class="last-update__sep" aria-hidden="true">·</span><span>Designed by Saúl García. Built with Claude Code.</span></p>
     </footer>
   </div>
+
+  <!-- Phones, Work only: a hint to scroll, shown once per session if the visitor stays at the top (script.js) -->
+  <a class="scroll-hint" href="#case-order-sets" data-umami-event="Scroll hint" hidden>See projects <svg class="scroll-hint__arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6.5 6 10l3.5-3.5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 
   <script src="script.js"></script>
   <script src="live.js" defer></script>
