@@ -324,7 +324,9 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
   width: 100%;
   height: auto;
   aspect-ratio: 1651 / 2000; /* the photo's own proportion, never cropped */
+  border-radius: 20px; /* the same corners as the project cards */
 }
+@media (max-width: 899px) { .hero-portrait { border-radius: 12px; } }
 .hero-copy { grid-column: 1; grid-row: 1; }
 .hero-title {
   font-family: var(--font-display);
@@ -996,6 +998,22 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 @media (min-width: 700px) and (max-width: 1024px) and (max-height: 800px) {
   .hero { padding: 24px 0 32px; }
   .hero-portrait { width: 112px; }
+}
+
+/* Large tablets and small laptops (900–1024px): the hero keeps its two columns. Work and the
+   top bar use a wider column than the tablet's 720px (40px from each side); below 900px it stacks */
+@media (min-width: 900px) and (max-width: 1024px) {
+  .topbar, .view--work { padding-left: 40px; padding-right: 40px; }
+  .hero {
+    --hero-photo: clamp(220px, min(30vw, 40vh), 320px);
+    display: grid;
+    align-items: center;
+    padding: clamp(32px, 7vh, 80px) 0;
+  }
+  .hero-lead { font-size: 17px; line-height: 26px; }
+  .hero-portrait { align-self: auto; width: 100%; }
+  .hero-copy { margin-top: 0; }
+  .hero-title { font-size: clamp(40px, 4.9vw, 50px); }
 }
 
 /* Short phones: a smaller title in the hero (after the phone rules, so it wins) */
