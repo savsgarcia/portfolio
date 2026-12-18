@@ -419,9 +419,9 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 .case {
   /* One formula for every project: the same lightness and chroma in OKLCH, only the hue changes
      (--case-hue: the OKLCH hue of the project's color, --case-color). Fallback first. */
-  --c-pale: color-mix(in srgb, var(--case-color) 45%, #FFFFFF);
-  --c-deep: color-mix(in srgb, var(--case-color) 80%, #5C5A50);
-  --c-light: var(--case-color);
+  --c-pale: color-mix(in srgb, var(--case-color) 18%, #FFFFFF);
+  --c-deep: var(--case-color);
+  --c-light: color-mix(in srgb, var(--case-color) 55%, #FFFFFF);
   position: relative;
   isolation: isolate;
   scroll-margin-top: 112px; /* under the top bar */
@@ -431,9 +431,9 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 }
 @supports (color: oklch(0.5 0.1 100)) {
   .case {
-    --c-pale: oklch(0.955 0.022 var(--case-hue));
-    --c-light: oklch(0.85 0.05 var(--case-hue));
-    --c-deep: oklch(0.76 0.06 var(--case-hue));
+    --c-pale: oklch(0.955 0.012 var(--case-hue));
+    --c-light: oklch(0.85 0.028 var(--case-hue));
+    --c-deep: var(--case-color); /* the project's own color, at the bottom of the image panel */
   }
 }
 
