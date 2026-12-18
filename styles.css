@@ -351,7 +351,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 /* The second sentence always starts its own line */
 @media (max-width: 1024px) {
   .hero { display: flex; flex-direction: column; align-items: stretch; }
-  .hero-portrait { align-self: flex-start; } /* stacked: the photo sits at the left, above the copy */
+  .hero-portrait { align-self: flex-end; }
   .hero-copy { margin-top: 24px; padding-bottom: 0; }
   .clients-list { gap: 24px 56px; }
 }
