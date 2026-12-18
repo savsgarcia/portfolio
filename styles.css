@@ -835,12 +835,13 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .hero-portrait { width: clamp(120px, 21vh, 200px); }
   .hero-title { font-size: 36px; }
   .hero-lead { font-size: 16px; line-height: 24px; }
-  .clients-list { gap: 16px 24px; margin-top: 16px; }
+  /* The four logos fill the whole width of the column, first at the left edge, last at the right */
+  .clients-list { flex-wrap: nowrap; justify-content: space-between; gap: 12px; margin-top: 16px; }
   .hero { padding-bottom: clamp(40px, 7vh, 56px); } /* more room under the logos */
-  .client-logo--oracle { height: 12px; }
-  .client-logo--viu { height: 24px; }
-  .client-logo--grin { height: 27px; }
-  .client-logo--bbva { height: 17px; }
+  .client-logo--oracle { height: 14px; }
+  .client-logo--viu { height: 29px; }
+  .client-logo--grin { height: 32px; }
+  .client-logo--bbva { height: 20px; }
   .cases { gap: 32px; }
   .case { border-radius: 12px; }
   .case-visual { aspect-ratio: 40 / 21; padding-top: 24px; } /* 30% lower than 4:3, so the text comes sooner; the panel crops the image */
