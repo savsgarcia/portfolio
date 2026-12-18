@@ -54,12 +54,22 @@
   /* ---------- Back header (tablet/phone) ---------- */
 
   // Below 1100px "Back" is fixed top-left. It only gets its blurred box once the page has
-  // scrolled, so at the top it sits directly on the hero band.
+  // scrolled, so at the top it sits directly on the hero band. While the reader scrolls down
+  // it slides out of view (.is-hidden, only styled below 1100px); scrolling up brings it back.
   const side = document.querySelector('.cs-side');
   if (side) {
-    const onTop = () => side.classList.toggle('is-scrolled', window.scrollY > 0);
-    window.addEventListener('scroll', onTop, { passive: true });
-    onTop();
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      side.classList.toggle('is-scrolled', y > 0);
+      const delta = y - lastY;
+      if (y < 80) side.classList.remove('is-hidden');
+      else if (delta > 6) side.classList.add('is-hidden');
+      else if (delta < -6) side.classList.remove('is-hidden');
+      if (Math.abs(delta) > 6 || y < 80) lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
   }
 
   /* ---------- Hero band ---------- */

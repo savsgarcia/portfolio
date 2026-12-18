@@ -724,12 +724,16 @@
     padding: 16px;
     border-radius: 12px;
     background: none; /* no dotted divider here */
-    transition: background-color .2s ease;
+    transition: background-color .2s ease, transform var(--dur-medium) var(--ease);
   }
   .cs-side.is-scrolled {
     background: rgba(255, 254, 251, .72);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
+  }
+  /* Scrolling down slides Back out of view; scrolling up (or focusing it) brings it back. */
+  .cs-side.is-hidden:not(:focus-within) {
+    transform: translateY(calc(-100% - 8px - env(safe-area-inset-top, 0px)));
   }
   .cs-side .cs-index { display: none; } /* no section navigation below 1100px */
   /* Impact numbers: 2 per row at 40px; the % keeps its proportion to the number (32/56) */

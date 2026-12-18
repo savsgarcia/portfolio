@@ -306,52 +306,59 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 .hero,
 .cases { width: 100%; max-width: 1040px; margin-inline: auto; }
 
+/* From the Figma "v2-work" hero: the copy on the left, centered on the photo on the right.
+   Below 1025px the photo sits above the copy, aligned right. */
 .hero {
-  display: flex;
-  flex-direction: column;
+  --hero-photo: clamp(240px, 30vw, 360px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--hero-photo);
+  column-gap: 24px;
   align-items: center;
-  text-align: center;
+  text-align: left;
   /* 104px above and below for the vertical rhythm (less on tablet, phone and short windows) */
   padding: 104px 0;
 }
 .hero-portrait {
-  width: clamp(72px, 8vw, 120px); /* 120px at most, from 1500px wide */
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
   height: auto;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  object-fit: cover;
+  aspect-ratio: 1651 / 2000; /* the photo's own proportion, never cropped */
+  border-radius: 16px; /* the same corners as the project cards */
 }
-.hero-copy { margin-top: clamp(16px, 2.5vh, 24px); }
+@media (max-width: 899px) { .hero-portrait { border-radius: 8px; } }
+.hero-copy { grid-column: 1; grid-row: 1; }
 .hero-title {
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(44px, 3.5vw, 56px); /* 56px at most, from 1600px wide */
-  line-height: 1.08;
+  font-size: clamp(44px, 4.9vw, 56px); /* 56/56px, from 1143px wide */
+  line-height: 1;
   letter-spacing: -0.02em;
-  font-variation-settings: "opsz" 72;
-  color: var(--ink-strong);
-  text-wrap: balance;
-  max-width: 13em; /* two balanced lines on desktop, never three */
-  margin-inline: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 1; /* as in Figma (the font link loads the WONK axis) */
+  color: #373D32;
 }
-/* "clarity" in italic and the green accent (large text: 3:1 is enough) */
-.hero-key { font-style: italic; color: var(--accent); }
+/* "clarity" in Fraunces Light Italic (a real italic: the font link loads it) */
+.hero-key { font-style: italic; }
 .hero-lead {
-  margin: clamp(16px, 2.5vh, 24px) auto 0;
-  max-width: 700px;
+  margin: 16px 0 0;
+  max-width: 731px;
   font-size: 18px;
-  line-height: 27px;
+  line-height: 28px;
   font-weight: 300;
-  color: var(--ink-strong);
-  text-wrap: balance;
+  color: #2A3126;
 }
 .hero-lead em { font-style: italic; }
-/* The second sentence starts its own line only where the column fits it whole */
-@media (max-width: 1024px) { .hero-lead br { display: none; } }
+/* The second sentence always starts its own line */
+@media (max-width: 1024px) {
+  .hero { display: flex; flex-direction: column; align-items: stretch; }
+  .hero-portrait { align-self: flex-end; }
+  .hero-copy { margin-top: 24px; padding-bottom: 0; }
+  .clients-list { gap: 24px 56px; }
+}
 
 /* Selected companies & clients: a mono label like the case study eyebrows, then the logos in grey
    (the mock's luminosity blend at 60%: grayscale keeps each logo's own lightness) */
-.clients { margin-top: clamp(24px, 4vh, 40px); }
+.clients { margin-top: 32px; }
 .clients-label {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -363,10 +370,10 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 .clients-list {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  gap: 24px 72px;
-  margin: clamp(12px, 2vh, 20px) 0 0;
+  gap: 24px 80px;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -380,9 +387,9 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 /* Short desktop windows (laptops): a tighter hero, so the first project still shows below it */
 @media (min-width: 1025px) and (max-height: 960px) {
   .hero { padding-top: clamp(40px, 8.5vh, 104px); padding-bottom: clamp(40px, 8.5vh, 104px); }
-  .hero-portrait { width: clamp(72px, min(8vw, 12vh), 120px); }
-  .hero-title { font-size: clamp(44px, min(3.5vw, 6.4vh), 56px); }
-  .hero-lead { margin-top: clamp(12px, 2vh, 20px); }
+  .hero { --hero-photo: clamp(220px, min(30vw, 40vh), 360px); }
+  .hero-title { font-size: clamp(44px, min(4.9vw, 7vh), 56px); }
+  .hero-lead { margin-top: clamp(12px, 2vh, 16px); }
   .clients { margin-top: clamp(16px, 2.5vh, 28px); }
   .clients-list { margin-top: 8px; }
   .client-logo--oracle { height: 16px; }
@@ -394,7 +401,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 /* Short tablets and phones: the same, with less room to give */
 @media (max-width: 1024px) and (max-height: 800px) {
   .hero { padding-top: 12px; padding-bottom: 20px; }
-  .hero-portrait { width: clamp(64px, 10vh, 88px); }
+  .hero-portrait { width: clamp(112px, 20vh, 160px); }
   .hero-copy { margin-top: 12px; }
   .hero-lead { margin-top: 12px; }
   .clients { margin-top: 16px; }
@@ -418,7 +425,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
   position: relative;
   isolation: isolate;
   scroll-margin-top: 112px; /* under the top bar */
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: hidden;
   background: var(--c-pale);
 }
@@ -636,7 +643,7 @@ a.cta:focus-visible svg { transform: translateX(4px); }
     z-index: 5;
     width: 320px;
     overflow: hidden;
-    border-radius: 12px;
+    border-radius: 8px;
     background: #fff;
     box-shadow: 0 12px 32px rgba(15, 23, 42, .14), 0 0 0 1px rgba(15, 23, 42, .06);
     pointer-events: none;
@@ -819,23 +826,28 @@ a.cta:focus-visible svg { transform: translateX(4px); }
   .menu-open .site-footer { left: 40px; right: 40px; }
   .hero-title { font-size: 48px; }
   .hero { padding: 80px 0; }
-  .hero-portrait { width: 96px; }
+  .hero-portrait { width: 220px; }
   .cases { gap: 40px; }
 }
 
 @media (max-width: 699px) {
-  .hero { padding-top: clamp(24px, 6vh, 56px); }
-  .hero-portrait { width: clamp(64px, 11vh, 88px); }
+  /* Phones: the photo and the spaces follow the visible height (svh: on iPhone, Safari's
+     toolbars leave ~664px of a 844px screen), with no jump between sizes, so the first
+     project always shows below the hero */
+  .hero { padding-top: clamp(8px, 6vh - 30px, 32px); padding-top: clamp(8px, 6svh - 30px, 32px); }
+  .hero-portrait { width: clamp(88px, 40vh - 155px, 200px); width: clamp(88px, 40svh - 155px, 200px); }
   .hero-title { font-size: 36px; }
   .hero-lead { font-size: 16px; line-height: 24px; }
-  .clients-list { gap: 16px 24px; margin-top: 16px; }
-  .hero { padding-bottom: clamp(40px, 7vh, 56px); } /* more room under the logos */
-  .client-logo--oracle { height: 12px; }
-  .client-logo--viu { height: 24px; }
-  .client-logo--grin { height: 27px; }
-  .client-logo--bbva { height: 17px; }
+  /* The four logos fill the whole width of the column, first at the left edge, last at the right */
+  .clients { margin-top: clamp(24px, 12vh - 56px, 48px); margin-top: clamp(24px, 12svh - 56px, 48px); }
+  .clients-list { flex-wrap: nowrap; justify-content: space-between; gap: 12px; margin-top: clamp(12px, 6vh - 26px, 24px); margin-top: clamp(12px, 6svh - 26px, 24px); }
+  .hero { padding-bottom: clamp(32px, 14vh - 60px, 72px); padding-bottom: clamp(32px, 14svh - 60px, 72px); }
+  .client-logo--oracle { height: 14px; }
+  .client-logo--viu { height: 29px; }
+  .client-logo--grin { height: 32px; }
+  .client-logo--bbva { height: 20px; }
   .cases { gap: 32px; }
-  .case { border-radius: 16px; }
+  .case { border-radius: 12px; }
   .case-visual { aspect-ratio: 40 / 21; padding-top: 24px; } /* 30% lower than 4:3, so the text comes sooner; the panel crops the image */
   .project-image, .project-image--viu, .project-image--volana { width: 88%; }
   .project-copy { padding: 24px 20px 28px; }
@@ -989,18 +1001,31 @@ a.cta:focus-visible svg { transform: translateX(4px); }
 
 /* Short tablets: less room above and below the hero */
 @media (min-width: 700px) and (max-width: 1024px) and (max-height: 800px) {
-  .hero { padding: 40px 0; }
-  .hero-portrait { width: 72px; }
+  .hero { padding: 24px 0 32px; }
+  .hero-portrait { width: 112px; }
+}
+
+/* Large tablets and small laptops (900–1024px): the hero keeps its two columns. Work and the
+   top bar use a wider column than the tablet's 720px (40px from each side); below 900px it stacks */
+@media (min-width: 900px) and (max-width: 1024px) {
+  .topbar, .view--work { padding-left: 40px; padding-right: 40px; }
+  .hero {
+    --hero-photo: clamp(220px, min(30vw, 40vh), 320px);
+    display: grid;
+    align-items: center;
+    padding: clamp(32px, 7vh, 80px) 0;
+  }
+  .hero-lead { font-size: 17px; line-height: 26px; }
+  .hero-portrait { align-self: auto; width: 100%; }
+  .hero-copy { margin-top: 0; }
+  .hero-title { font-size: clamp(40px, 4.9vw, 50px); }
 }
 
 /* Short phones: a smaller title in the hero (after the phone rules, so it wins) */
 @media (max-width: 699px) and (max-height: 700px) {
   .hero-title { font-size: 32px; }
   .hero-lead { font-size: 15px; line-height: 22px; }
-  .hero-portrait { width: 56px; }
-  .clients { margin-top: 12px; }
-  .clients-list { margin-top: 10px; }
-  .hero { padding-bottom: 28px; }
+  .hero-copy { margin-top: 16px; }
 }
 
 /* Footer on phones: the two parts stack, without the separator */
