@@ -4,12 +4,13 @@
 
 /* Flat screenshots get a card treatment: rounded corners and the shared shadow */
 .os-screen { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: var(--cs-shadow); }
-/* Overview accent line in this project's color from Work (#EAF2F3, OKLCH hue 206), deepened so the 2px line still shows */
-.cs { --cs-accent-line: #7AB4BC; }
-/* Top band: the project's pale blue (#EAF2F3), instead of VIU's warm cream */
-.cs { --cs-hero-bg: #EAF2F3; }
-/* "Based on" chips: the same pale blue, a step deeper */
-.cs { --cs-chip-bg: #E7F1F2; }
+/* This project's color from Work (#B2B3A0, OKLCH hue 109): a very light tint for the top band,
+   a step deeper for the "Based on" chips, and deepened for the 2px Overview accent line */
+.cs {
+  --cs-hero-bg: #F0F1E8;
+  --cs-chip-bg: #E8E9DD;
+  --cs-accent-line: #77784E;
+}
 
 /* Hero teaser: a cropped flat screen that fades out over its lower half, like the device mockups */
 /* Hero: the full screen at full opacity (no fade), never touching the edges:
