@@ -24,12 +24,69 @@
     });
     document.title = titles[v] + ' · Saul García, Product designer';
     closeMenu();
+    if (v === 'experience') { alignExperience(); experienceIntro(); }
     if (focus) {
       window.scrollTo(0, 0);
       // Screen readers start the new view at its heading (h1 has tabindex="-1"), not inside it
       const h1 = document.querySelector('#view-' + v + ' h1');
       (h1 || main).focus({ preventScroll: true });
     }
+  }
+
+  /* ---------- Experience: starts where the Work headline is, and its first-visit entrance ---------- */
+
+  const desktop = window.matchMedia('(min-width: 1025px)');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const expView = document.getElementById('view-experience');
+  const workView = document.getElementById('view-work');
+  const timeline = expView.querySelector('.timeline');
+
+  // From 1025px the first job starts at the height of the Work headline, so switching views
+  // keeps the eye in place. Work is hidden then, so it is shown for one measure (not painted):
+  // both offsets are taken from the top of their own view, which also cancels view-in's motion.
+  function alignExperience() {
+    if (expView.hidden) return;
+    if (!desktop.matches) { timeline.style.removeProperty('--exp-shift'); return; }
+    const h1 = workView.querySelector('h1');
+    workView.style.visibility = 'hidden';
+    workView.hidden = false;
+    const h1Offset = h1.getBoundingClientRect().top - workView.getBoundingClientRect().top;
+    workView.hidden = true;
+    workView.style.visibility = '';
+    // Where the first job starts without the shift (the current margin is taken out, not reset:
+    // a reset can lag behind by a transition)
+    const cs = getComputedStyle(timeline);
+    const jobOffset = timeline.getBoundingClientRect().top - expView.getBoundingClientRect().top
+      - (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.paddingTop) || 0);
+    timeline.style.setProperty('--exp-shift', Math.round(h1Offset - jobOffset) + 'px');
+  }
+  let alignFrame = 0;
+  window.addEventListener('resize', function () {
+    cancelAnimationFrame(alignFrame);
+    alignFrame = requestAnimationFrame(alignExperience);
+  });
+  // Measure again once fonts and images are in: the headline's lines can change with the font
+  window.addEventListener('load', alignExperience);
+  if (document.fonts) {
+    document.fonts.ready.then(alignExperience);
+    document.fonts.addEventListener('loadingdone', alignExperience);
+  }
+
+  // First visit of the session to Experience, from 1025px: the dotted lines rise into place,
+  // then the jobs come up one after the other (CSS .exp-intro). Not when coming back from a
+  // case study to a job, and never with reduced motion.
+  function experienceIntro() {
+    let seen = false;
+    try {
+      seen = !!sessionStorage.getItem('exp-intro-seen') || !!sessionStorage.getItem('from-job');
+      sessionStorage.setItem('exp-intro-seen', '1');
+    } catch (e) { seen = true; }
+    if (seen || reduceMotion.matches || !desktop.matches) return;
+    expView.classList.add('exp-intro');
+    const end = expView.querySelector('.experience-more');
+    const done = function () { expView.classList.remove('exp-intro'); };
+    end.addEventListener('animationend', done, { once: true });
+    setTimeout(done, 2500); // in case the animation never runs
   }
 
   // Only a view's hash switches views: "Skip to content" (#main) keeps the view and lets the browser focus main
