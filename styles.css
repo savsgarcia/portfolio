@@ -355,7 +355,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
   margin: 0;
   font-size: clamp(16px, 1.71cqw, 20px); /* 20/32px at 1168px */
   line-height: 1.6;
-  font-weight: 100; /* Inter Thin: the font link loads it for these two lines */
+  font-weight: 200; /* Inter ExtraLight: the font link loads it for these two lines */
   color: #2A3126;
 }
 .hero-lead em { font-style: italic; }
